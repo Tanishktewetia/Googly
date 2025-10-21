@@ -1,1 +1,27 @@
+# Auto detect text and normalize to LF in the repo
 * text=auto eol=lf
+
+# Treat common binary files as binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.pdf binary
+
+# Mark lockfiles and configs as text
+*.json text
+*.yml text
+*.yaml text
+*.lock text
+
+# Shell scripts should use LF
+*.sh text eol=lf
+
+# Exclude build artifacts from linguist statistics
+/docs/** linguist-vendored
+/build/** linguist-vendored
+/dist/** linguist-vendored
