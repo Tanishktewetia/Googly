@@ -1,23 +1,17 @@
 import React from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './Login'
 import AdminPanel from './AdminPanel'
-import { AuthProvider, RequireAuth } from './contexts/AuthContext'
+import { ThemeProvider } from './contexts/ThemeContext'
 
 export default function App() {
   return (
-    <AuthProvider>
+    <ThemeProvider>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route
-          path="/admin-panel"
-          element={
-            <RequireAuth>
-              <AdminPanel />
-            </RequireAuth>
-          }
-        />
+        <Route path="/" element={<Navigate to="/admin-panel" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin-panel/*" element={<AdminPanel />} />
       </Routes>
-    </AuthProvider>
+    </ThemeProvider>
   )
 }

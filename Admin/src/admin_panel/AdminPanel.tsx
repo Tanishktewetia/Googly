@@ -1,60 +1,154 @@
-import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
+import Sidebar from './components/Sidebar'
+import TopNavbar from './components/TopNavbar'
+import DashboardCards from './components/DashboardCards'
+import Charts from './components/Charts'
+import Placeholder from './components/Placeholder'
+import NotFound from './components/NotFound'
+import { ContactSubmissionsPage } from './pages/ContactSubmissionsPage'
+import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
-  const navigate = useNavigate()
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [resetKey, setResetKey] = useState(0) // Force re-render of charts
+  const { isDark } = useTheme()
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-100">
-      <header className="bg-white shadow-md sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="text-xl font-semibold text-gray-800">Admin Panel</div>
+  // Mock stats data with randomization
+  const generateStats = () => ({
+    totalVisits: Math.floor(Math.random() * 100) + 30,
+    currentHour: Math.floor(Math.random() * 10) + 1,
+    today: Math.floor(Math.random() * 20) + 1,
+  })
 
-          <div className="flex items-center gap-4">
-            <div className="text-sm text-gray-600 hidden sm:block">Admin User</div>
+  const [stats, setStats] = useState(generateStats())
+
+  const handleReset = () => {
+    setStats(generateStats())
+    setResetKey((prev) => prev + 1) // Trigger chart re-render
+  }
+
+  const Dashboard = () => (
+    <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+      <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+        <div className="max-w-7xl">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              Dashboard
+            </h2>
             <button
-              onClick={() => navigate('/')}
-              className="text-sm bg-red-50 text-red-600 px-3 py-1 rounded-md hover:bg-red-100 transition-shadow shadow-sm"
-              aria-label="Logout"
+              onClick={handleReset}
+              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+                isDark
+                  ? 'bg-accent-orange hover:bg-orange-600 text-white'
+                  : 'bg-orange-600 hover:bg-orange-700 text-white'
+              }`}
             >
-              Logout
+              ↻ Reset Data
             </button>
           </div>
+          <DashboardCards stats={stats} />
+          <Charts key={resetKey} />
         </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-6">
-        <aside className="md:col-span-1 bg-white rounded-lg shadow p-4">
-          <nav className="space-y-2 text-sm text-gray-700">
-            <div className="font-medium mb-2">Navigation</div>
-            <div className="px-3 py-2 rounded hover:bg-gray-50">Dashboard</div>
-            <div className="px-3 py-2 rounded hover:bg-gray-50">Users</div>
-            <div className="px-3 py-2 rounded hover:bg-gray-50">Settings</div>
-          </nav>
-        </aside>
-
-        <main className="md:col-span-3 bg-white rounded-lg shadow p-6">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-4">Welcome to the Admin Panel</h2>
-          <p className="text-gray-600">This is a minimal dashboard layout. Add your widgets and content here.</p>
-
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="p-4 rounded-lg bg-gradient-to-br from-indigo-50 to-white shadow">
-              <div className="text-sm text-gray-500">Quick Stats</div>
-              <div className="text-3xl font-bold text-gray-800 mt-2">—</div>
-            </div>
-
-            <div className="p-4 rounded-lg bg-gradient-to-br from-green-50 to-white shadow">
-              <div className="text-sm text-gray-500">Active Users</div>
-              <div className="text-3xl font-bold text-gray-800 mt-2">—</div>
-            </div>
-
-            <div className="p-4 rounded-lg bg-gradient-to-br from-yellow-50 to-white shadow">
-              <div className="text-sm text-gray-500">Notifications</div>
-              <div className="text-3xl font-bold text-gray-800 mt-2">—</div>
-            </div>
-          </div>
-        </main>
       </div>
-    </div>
+    </main>
+  )
+
+  const PageView = ({ title }: { title: string }) => (
+    <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+      <div className={`ml-0 md:ml-72 px-4 md:px-8 min-h-screen`}>
+        <Placeholder title={title} />
+      </div>
+    </main>
+  )
+
+  return (
+    <Routes>
+      <Route path="/" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <Dashboard />
+        </div>
+      } />
+      <Route path="/bookings" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <ContactSubmissionsPage />
+        </div>
+      } />
+      <Route path="/deals" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Deals popup" />
+        </div>
+      } />
+      <Route path="/ad-banner" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Ad banner" />
+        </div>
+      } />
+      <Route path="/navbar" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Navbar" />
+        </div>
+      } />
+      <Route path="/landing" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Landing page" />
+        </div>
+      } />
+      <Route path="/services" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Services page" />
+        </div>
+      } />
+      <Route path="/gallery" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Gallery page" />
+        </div>
+      } />
+      <Route path="/about" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="About us page" />
+        </div>
+      } />
+      <Route path="/contact" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Contact page" />
+        </div>
+      } />
+      <Route path="/footer" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Footer" />
+        </div>
+      } />
+      <Route path="/whatsapp" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="WhatsApp floating icon" />
+        </div>
+      } />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   )
 }

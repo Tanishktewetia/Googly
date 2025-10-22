@@ -9,14 +9,18 @@ import { ContactPage } from "./pages/ContactPage";
 import { TestimonialsPage } from "./pages/TestimonialsPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { TermsPage } from "./pages/TermsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
-export type PageType = "home" | "services" | "gallery" | "about" | "contact" | "testimonials" | "privacy" | "terms" | "admin-login" | "admin-dashboard";
+export type PageType = "home" | "services" | "gallery" | "about" | "contact" | "testimonials" | "privacy" | "terms" | "admin-login" | "admin-dashboard" | "notfound";
 
 export function Router() {
+  const validPages = ["home", "services", "gallery", "about", "contact", "testimonials", "privacy", "terms"];
+
   const getInitialPage = (): PageType => {
     const path = window.location.pathname.substring(1);
     if (path === "") return "home";
-    return path as PageType;
+    if (validPages.includes(path)) return path as PageType;
+    return "notfound";
   };
 
   const [currentPage, setCurrentPage] = useState<PageType>(getInitialPage());
@@ -54,6 +58,8 @@ export function Router() {
         return <PrivacyPage onNavigate={setCurrentPage} />;
       case "terms":
         return <TermsPage onNavigate={setCurrentPage} />;
+      case "notfound":
+        return <NotFoundPage onNavigate={setCurrentPage} />;
       default:
         return <HomePage onNavigate={setCurrentPage} />;
     }
@@ -61,11 +67,11 @@ export function Router() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header currentPage={currentPage} onNavigate={handlePageChange} />
-      <main className="pt-26">
+      {currentPage !== "notfound" && <Header currentPage={currentPage} onNavigate={handlePageChange} />}
+      <main className={currentPage !== "notfound" ? "pt-26" : ""}>
         {renderPage()}
       </main>
-      <Footer onNavigate={handlePageChange} />
+      {currentPage !== "notfound" && <Footer onNavigate={handlePageChange} />}
     </div>
   );
 }

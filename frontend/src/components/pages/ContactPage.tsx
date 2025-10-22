@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle, MessageSquare, Calendar, Shield, Star } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle, MessageSquare, Calendar, Shield, Star, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -80,7 +80,10 @@ ${formData.message || 'None provided'}`
         } : undefined
       };
 
-      const response = await fetch('http://localhost:5001/api/contact', {
+      console.log('📤 Sending form submission to http://localhost:5002/api/contact');
+      console.log('📦 Payload:', payload);
+
+      const response = await fetch('http://localhost:5002/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -88,11 +91,16 @@ ${formData.message || 'None provided'}`
         body: JSON.stringify(payload),
       });
 
+      console.log('📊 Response status:', response.status);
+      console.log('📊 Response ok:', response.ok);
+
       if (!response.ok) {
         const data = await response.json();
+        console.error('❌ Error response:', data);
         throw new Error(data.message || 'Failed to send message');
       }
 
+      console.log('✅ Request successful!');
       setIsSubmitted(true);
       setFormData({
         name: "",
@@ -111,7 +119,9 @@ ${formData.message || 'None provided'}`
       // Reset form state after 4 seconds
       setTimeout(() => setIsSubmitted(false), 4000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send message');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to send message';
+      console.error('🔴 ERROR:', errorMessage, err);
+      setError(errorMessage);
       setTimeout(() => setError(null), 5000);
     } finally {
       setIsLoading(false);
@@ -397,8 +407,11 @@ ${formData.message || 'None provided'}`
                     </CardHeader>
                     <CardContent>
                       {error && (
-                        <div className="mb-6 p-4 bg-red-50/50 border border-red-200 rounded-lg backdrop-blur-sm">
-                          <p className="text-red-600 text-sm">{error}</p>
+                        <div className="mb-6 p-4 bg-red-50 border-2 border-red-500 rounded-lg backdrop-blur-sm shadow-lg">
+                          <div className="flex items-center gap-3">
+                            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                            <p className="text-red-700 font-semibold text-sm">{error}</p>
+                          </div>
                         </div>
                       )}
                       <div>

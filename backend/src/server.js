@@ -4,13 +4,14 @@ import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { sendEmail } from './utils/mailer.js';
+import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
 
 // Ensure required environment variables are set
-const requiredEnvVars = ['JWT_SECRET', 'ADMIN_PASS'];
+const requiredEnvVars = ['SUPABASE_JWT_SECRET', 'ADMIN_PASS'];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
     console.error(`Missing required environment variable: ${envVar}`);
@@ -23,7 +24,7 @@ const port = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5174',
+  origin: ['http://localhost:3000', 'http://localhost:5174'],
   credentials: true
 }));
 app.use(express.json());
@@ -52,11 +53,15 @@ app.post('/api/admin/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid password' });
     }
 
-    // Generate JWT token (expires in 2 hours)
+    // Generate JWT token using Supabase secret (expires in 2 hours)
     const token = jwt.sign(
-      { role: 'admin' },
-      process.env.JWT_SECRET,
-      { expiresIn: '2h' }
+      { 
+        role: 'admin',
+        admin: true,
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + (2 * 60 * 60)
+      },
+      process.env.SUPABASE_JWT_SECRET
     );
 
     // Set as active session (invalidates any previous session)
@@ -104,23 +109,58 @@ app.post('/api/contact', async (req, res) => {
       });
     }
 
+    let emailResult = null;
+    let dbResult = null;
+    const errors = [];
+
     // Send email
     console.log('Attempting to send email...');
     try {
       // forward entire body so mailer can use optional fields
-      const emailResult = await sendEmail(req.body);
+      emailResult = await sendEmail(req.body);
       console.log('Email sent successfully:', emailResult);
-      res.json({
-        success: true,
-        message: 'Email sent successfully.',
-        emailId: emailResult.messageId
-      });
     } catch (emailError) {
       console.error('Error sending email:', emailError);
+      errors.push('Failed to send email: ' + (emailError.message || emailError));
+    }
+
+    // Save to database
+    console.log('Attempting to save to database...');
+    try {
+      dbResult = await saveContactSubmission(req.body);
+      console.log('Saved to database successfully:', dbResult);
+    } catch (dbError) {
+      console.error('Error saving to database:', dbError);
+      errors.push('Failed to save to database: ' + (dbError.message || dbError));
+    }
+
+    // Return response based on what succeeded
+    if (emailResult && dbResult) {
+      res.json({
+        success: true,
+        message: 'Email sent and submission saved successfully.',
+        emailId: emailResult.messageId,
+        submissionId: dbResult.id
+      });
+    } else if (emailResult) {
+      res.status(207).json({
+        success: true,
+        message: 'Email sent but failed to save to database.',
+        emailId: emailResult.messageId,
+        warning: errors
+      });
+    } else if (dbResult) {
+      res.status(207).json({
+        success: true,
+        message: 'Submission saved but failed to send email.',
+        submissionId: dbResult.id,
+        warning: errors
+      });
+    } else {
       res.status(500).json({
         success: false,
-        message: 'Failed to send email.',
-        error: emailError.message || emailError
+        message: 'Failed to process contact form.',
+        errors: errors
       });
     }
   } catch (error) {
@@ -129,6 +169,121 @@ app.post('/api/contact', async (req, res) => {
       success: false,
       message: 'Internal server error',
       error: error.message || error
+    });
+  }
+});
+
+// Admin: Get all contact submissions
+app.get('/api/admin/contact-submissions', verifyAdmin, async (req, res) => {
+  try {
+    const { getContactSubmissions } = await import('./utils/contact-db.js');
+    const submissions = await getContactSubmissions();
+    res.json({
+      success: true,
+      data: submissions,
+      count: submissions.length
+    });
+  } catch (error) {
+    console.error('Error fetching submissions:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch submissions',
+      error: error.message
+    });
+  }
+});
+
+// Admin: Update submission status
+app.put('/api/admin/contact-submissions/:id', verifyAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!['new', 'read', 'replied'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid status. Must be: new, read, or replied'
+      });
+    }
+
+    const { updateSubmissionStatus } = await import('./utils/contact-db.js');
+    const updated = await updateSubmissionStatus(parseInt(id), status);
+    
+    res.json({
+      success: true,
+      message: 'Status updated successfully',
+      data: updated
+    });
+  } catch (error) {
+    console.error('Error updating submission:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update submission',
+      error: error.message
+    });
+  }
+});
+
+// Admin: Delete a submission
+app.delete('/api/admin/contact-submissions/:id', verifyAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { deleteSubmission } = await import('./utils/contact-db.js');
+    
+    await deleteSubmission(parseInt(id));
+    
+    res.json({
+      success: true,
+      message: 'Submission deleted successfully'
+    });
+  } catch (error) {
+    console.error('Error deleting submission:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete submission',
+      error: error.message
+    });
+  }
+});
+
+// Admin: Delete all submissions
+app.delete('/api/admin/contact-submissions', verifyAdmin, async (req, res) => {
+  try {
+    const { deleteAllSubmissions } = await import('./utils/contact-db.js');
+    const deletedCount = await deleteAllSubmissions();
+    
+    res.json({
+      success: true,
+      message: 'All submissions deleted successfully',
+      deletedCount
+    });
+  } catch (error) {
+    console.error('Error deleting all submissions:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete submissions',
+      error: error.message
+    });
+  }
+});
+
+// Admin: Cleanup expired submissions
+app.post('/api/admin/cleanup-submissions', verifyAdmin, async (req, res) => {
+  try {
+    const { cleanupExpiredSubmissions } = await import('./utils/contact-db.js');
+    const deletedCount = await cleanupExpiredSubmissions();
+    
+    res.json({
+      success: true,
+      message: `Deleted ${deletedCount} expired submissions`,
+      deletedCount
+    });
+  } catch (error) {
+    console.error('Error cleaning up submissions:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to cleanup submissions',
+      error: error.message
     });
   }
 });
