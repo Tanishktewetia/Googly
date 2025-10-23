@@ -17,6 +17,7 @@ const navItems = [
   { label: 'Services page', path: '/admin-panel/services' },
   { label: 'Gallery page', path: '/admin-panel/gallery' },
   { label: 'About us page', path: '/admin-panel/about' },
+  { label: 'Contact page', path: '/admin-panel/contact' },
   { label: 'Footer', path: '/admin-panel/footer' },
   { label: 'WhatsApp floating icon', path: '/admin-panel/whatsapp' },
 ]

@@ -10,6 +10,7 @@ import { ContactSubmissionsPage } from './pages/ContactSubmissionsPage'
 import DealsManager from './pages/DealsManager'
 import BannerManager from './pages/BannerManager'
 import NavbarManager from './pages/NavbarManager'
+import WhatsappManager from './pages/WhatsappManager'
 import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
@@ -171,6 +172,16 @@ export default function AdminPanel() {
           <PageView title="About us page" />
         </div>
       } />
+      <Route path="/contact" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <PageView title="Contact page" />
+        </div>
+      } />
       <Route path="/footer" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
           <TopNavbar 
@@ -183,12 +194,15 @@ export default function AdminPanel() {
       } />
       <Route path="/whatsapp" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar 
-            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-            isMobileMenuOpen={isMobileMenuOpen}
-          />
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="WhatsApp floating icon" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <WhatsappManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="*" element={
