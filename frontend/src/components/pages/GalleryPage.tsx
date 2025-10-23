@@ -169,7 +169,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
   };
 
   return (
-    <div className="min-h-screen pt-8">
+    <div className="min-h-screen pt-8" data-section="gallery-top">
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -390,14 +390,14 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
-                onClick={() => onNavigate("contact")}
+                onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                 size="lg"
                 className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
               >
                 Schedule a Visit
               </Button>
               <Button
-                onClick={() => onNavigate("services")}
+                onClick={() => onNavigate({ page: "services", section: "services-top" } as any)}
                 variant="outline"
                 size="lg"
                 className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"

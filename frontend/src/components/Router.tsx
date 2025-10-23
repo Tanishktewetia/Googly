@@ -13,6 +13,11 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 
 export type PageType = "home" | "services" | "gallery" | "about" | "contact" | "testimonials" | "privacy" | "terms" | "admin-login" | "admin-dashboard" | "notfound";
 
+interface NavigationTarget {
+  page: PageType;
+  section?: string;
+}
+
 export function Router() {
   const validPages = ["home", "services", "gallery", "about", "contact", "testimonials", "privacy", "terms"];
 
@@ -24,54 +29,84 @@ export function Router() {
   };
 
   const [currentPage, setCurrentPage] = useState<PageType>(getInitialPage());
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
 
-  const handlePageChange = (page: PageType) => {
-    setCurrentPage(page);
-    const path = page === "home" ? "/" : `/${page}`;
-    window.history.pushState(null, "", path);
+  const handlePageChange = (page: PageType | NavigationTarget) => {
+    if (typeof page === "string") {
+      setCurrentPage(page);
+      const path = page === "home" ? "/" : `/${page}`;
+      window.history.pushState(null, "", path);
+      window.scrollTo(0, 0);
+      setScrollTarget(null);
+    } else {
+      setCurrentPage(page.page);
+      const path = page.page === "home" ? "/" : `/${page.page}`;
+      window.history.pushState(null, "", path);
+      window.scrollTo(0, 0);
+      if (page.section) {
+        setScrollTarget(page.section);
+      }
+    }
   };
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPage(getInitialPage());
+      const newPage = getInitialPage();
+      setCurrentPage(newPage);
+      window.scrollTo(0, 0);
+      setScrollTarget(null);
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  // Handle scroll to target after page renders
+  useEffect(() => {
+    if (scrollTarget) {
+      const timer = setTimeout(() => {
+        const element = document.querySelector(`[data-section="${scrollTarget}"]`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setScrollTarget(null);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [scrollTarget, currentPage]);
+
   const renderPage = () => {
     switch (currentPage) {
       case "home":
-        return <HomePage onNavigate={setCurrentPage} />;
+        return <HomePage onNavigate={handlePageChange} />;
       case "services":
-        return <ServicesPage onNavigate={setCurrentPage} />;
+        return <ServicesPage onNavigate={handlePageChange} />;
       case "gallery":
-        return <GalleryPage onNavigate={setCurrentPage} />;
+        return <GalleryPage onNavigate={handlePageChange} />;
       case "about":
-        return <AboutPage onNavigate={setCurrentPage} />;
+        return <AboutPage onNavigate={handlePageChange} />;
       case "contact":
-        return <ContactPage onNavigate={setCurrentPage} />;
+        return <ContactPage onNavigate={handlePageChange} />;
       case "testimonials":
-        return <TestimonialsPage onNavigate={setCurrentPage} />;
+        return <TestimonialsPage onNavigate={handlePageChange} />;
       case "privacy":
-        return <PrivacyPage onNavigate={setCurrentPage} />;
+        return <PrivacyPage onNavigate={handlePageChange} />;
       case "terms":
-        return <TermsPage onNavigate={setCurrentPage} />;
+        return <TermsPage onNavigate={handlePageChange} />;
       case "notfound":
-        return <NotFoundPage onNavigate={setCurrentPage} />;
+        return <NotFoundPage onNavigate={handlePageChange} />;
       default:
-        return <HomePage onNavigate={setCurrentPage} />;
+        return <HomePage onNavigate={handlePageChange} />;
     }
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {currentPage !== "notfound" && <Header currentPage={currentPage} onNavigate={handlePageChange} />}
+      {currentPage !== "notfound" && <Header currentPage={currentPage} onNavigate={handlePageChange as (page: PageType) => void} />}
       <main className={currentPage !== "notfound" ? "pt-26" : ""}>
         {renderPage()}
       </main>
-      {currentPage !== "notfound" && <Footer onNavigate={handlePageChange} />}
+      {currentPage !== "notfound" && <Footer onNavigate={handlePageChange as (page: PageType) => void} />}
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    // Fetch banner from API
+    // Fetch banner from API - only once on mount
     const fetchBanner = async () => {
       try {
         setBannerLoading(true);
@@ -56,10 +56,11 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     };
 
     fetchBanner();
+    // Don't auto-refresh - fetch only on mount to prevent blinking
   }, []);
 
   useEffect(() => {
-    // Fetch navbar config from API
+    // Fetch navbar config from API - only once on mount
     const fetchNavbarConfig = async () => {
       try {
         setNavbarLoading(true);
@@ -79,6 +80,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     };
 
     fetchNavbarConfig();
+    // Don't auto-refresh - fetch only on mount to prevent blinking
   }, []);
 
   const handleNavigate = (page: PageType) => {
@@ -104,11 +106,18 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     <>
       {/* Advertisement Bar */}
       <div className="fixed top-0 left-0 right-0 z-50 h-9 flex items-center justify-center text-center bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600">
-        <p className="text-sm md:text-base">
-          <span className="text-white/90">{bannerTitle}</span>
-          {" "}
-          <span className="animate-pulse text-yellow-300 font-semibold">{bannerSubtitle}</span>
-        </p>
+        {bannerLoading ? (
+          // Loading skeleton
+          <div className="w-full h-full flex items-center justify-center">
+            <div className="w-96 h-4 bg-white/20 rounded animate-pulse"></div>
+          </div>
+        ) : (
+          <p className="text-sm md:text-base">
+            <span className="text-white/90">{bannerTitle}</span>
+            {" "}
+            <span className="animate-pulse text-yellow-300 font-semibold">{bannerSubtitle}</span>
+          </p>
+        )}
       </div>
       
       <header className="fixed top-9 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
@@ -141,10 +150,18 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center space-x-4">
-            <a href={`tel:${phoneNumberForLink}`} className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <Phone className="w-4 h-4" />
-              <span>{phoneNumber}</span>
-            </a>
+            {navbarLoading ? (
+              // Skeleton loading
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-muted rounded animate-pulse"></div>
+                <div className="w-32 h-4 bg-muted rounded animate-pulse"></div>
+              </div>
+            ) : (
+              <a href={`tel:${phoneNumberForLink}`} className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <Phone className="w-4 h-4" />
+                <span>{phoneNumber}</span>
+              </a>
+            )}
             <Button
               onClick={() => handleNavigate("contact")}
               className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-xl shadow-lg"

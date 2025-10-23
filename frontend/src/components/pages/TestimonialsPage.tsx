@@ -19,7 +19,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
   const testimonials = [
     {
       id: 1,
-      name: "Sarah & Max",
+      name: "Priya & Max",
       location: "San Francisco, CA",
       dogName: "Max",
       dogBreed: "Golden Retriever",
@@ -34,7 +34,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 2,
-      name: "Mike & Luna",
+      name: "Arjun & Luna",
       location: "Oakland, CA",
       dogName: "Luna",
       dogBreed: "Border Collie Mix",
@@ -49,7 +49,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 3,
-      name: "Jennifer & Rocky",
+      name: "Anjali & Rocky",
       location: "Berkeley, CA",
       dogName: "Rocky",
       dogBreed: "German Shepherd",
@@ -64,7 +64,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 4,
-      name: "David & Bella",
+      name: "Deepak & Bella",
       location: "San Jose, CA",
       dogName: "Bella",
       dogBreed: "Labrador",
@@ -79,7 +79,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 5,
-      name: "Amanda & Charlie",
+      name: "Divya & Charlie",
       location: "Palo Alto, CA",
       dogName: "Charlie",
       dogBreed: "French Bulldog",
@@ -94,7 +94,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 6,
-      name: "Lisa & Cooper",
+      name: "Neha & Cooper",
       location: "Mountain View, CA",
       dogName: "Cooper",
       dogBreed: "Australian Shepherd",
@@ -109,7 +109,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 7,
-      name: "Carlos & Mia",
+      name: "Nikhil & Mia",
       location: "Fremont, CA",
       dogName: "Mia",
       dogBreed: "Poodle Mix",
@@ -124,7 +124,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
     },
     {
       id: 8,
-      name: "Rachel & Zeus",
+      name: "Meera & Zeus",
       location: "Redwood City, CA",
       dogName: "Zeus",
       dogBreed: "Great Dane",
@@ -134,6 +134,21 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
       text: "Zeus is a gentle giant who needed careful socialization. googlypet's daycare program has been perfect for him. The staff understands large breed needs and Zeus has made so many friends there. He's much more confident now!",
       image: "https://images.unsplash.com/photo-1620021030259-977a6aa9006f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBkYXljYXJlJTIwcGxheWluZyUyMHRvZ2V0aGVyfGVufDF8fHx8MTc1OTc2NjkyMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
       highlight: "Great for large breeds",
+      verified: true,
+      featured: false
+    },
+    {
+      id: 9,
+      name: "Ravi & Simba",
+      location: "Sunnyvale, CA",
+      dogName: "Simba",
+      dogBreed: "German Shepherd Mix",
+      rating: 4,
+      service: "daycare",
+      date: "2023-12-10",
+      text: "Wonderful daycare experience for Simba! He's always eager to go and the staff is incredibly attentive. The only thing is that I wish they had more outdoor play time, but overall very satisfied with the care and attention he receives.",
+      image: "https://images.unsplash.com/photo-1620021030259-977a6aa9006f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBkYXljYXJlJTIwcGxheWluZyUyMHRvZ2V0aGVyfGVufDF8fHx8MTc1OTc2NjkyMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
+      highlight: "Attentive and caring staff",
       verified: true,
       featured: false
     }
@@ -175,7 +190,7 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
   const totalReviews = Object.values(ratingStats).reduce((sum, stat) => sum + stat.count, 0);
 
   return (
-    <div className="min-h-screen pt-8">
+    <div className="min-h-screen pt-8" data-section="reviews-top">
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -415,14 +430,14 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
-              onClick={() => onNavigate("contact")}
+              onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
               size="lg"
               className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
             >
               Schedule Your Visit
             </Button>
             <Button
-              onClick={() => onNavigate("services")}
+              onClick={() => onNavigate({ page: "services", section: "services-top" } as any)}
               variant="outline"
               size="lg"
               className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"

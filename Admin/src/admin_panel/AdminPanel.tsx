@@ -12,6 +12,7 @@ import BannerManager from './pages/BannerManager'
 import NavbarManager from './pages/NavbarManager'
 import WhatsappManager from './pages/WhatsappManager'
 import FooterManager from './pages/FooterManager'
+import AboutUsManager from './pages/AboutUsManager'
 import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
@@ -170,7 +171,13 @@ export default function AdminPanel() {
             isMobileMenuOpen={isMobileMenuOpen}
           />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="About us page" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <AboutUsManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="/contact" element={

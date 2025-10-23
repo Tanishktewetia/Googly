@@ -174,7 +174,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
   ];
 
   return (
-    <div className="min-h-screen pt-8 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
+    <div className="min-h-screen pt-8 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900" data-section="services-top">
       {/* Hero Section */}
       <section className="py-32 relative overflow-hidden">
         {/* Background Elements */}
@@ -607,14 +607,14 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
-              onClick={() => onNavigate("contact")}
+              onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
               size="lg"
               className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
             >
               Schedule Consultation
             </Button>
             <Button
-              onClick={() => onNavigate("gallery")}
+              onClick={() => onNavigate({ page: "gallery", section: "gallery-top" } as any)}
               variant="outline"
               size="lg"
               className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"

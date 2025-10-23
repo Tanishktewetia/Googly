@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle, MessageSquare, Calendar, Shield, Star, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
@@ -14,6 +14,7 @@ interface ContactPageProps {
 }
 
 export function ContactPage({ onNavigate }: ContactPageProps) {
+  const contactFormsRef = useRef<HTMLDivElement>(null);
   const [activeForm, setActiveForm] = useState("contact");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -143,7 +144,8 @@ ${formData.message || 'None provided'}`
       secondary: "Mon-Sun: 7AM - 7PM",
       tertiary: "24/7 Emergency Available",
       gradient: "from-blue-500 to-cyan-500",
-      action: "Call Now"
+      action: "Call Now",
+      onClick: () => window.location.href = "tel:+918265838679"
     },
     {
       icon: Mail,
@@ -152,7 +154,8 @@ ${formData.message || 'None provided'}`
       secondary: "Quick Response",
       tertiary: "We reply within 24 hours",
       gradient: "from-violet-500 to-purple-500",
-      action: "Send Email"
+      action: "Send Email",
+      onClick: () => window.location.href = "mailto:goooglypetboarding@gmail.com"
     },
     {
       icon: MapPin,
@@ -161,7 +164,8 @@ ${formData.message || 'None provided'}`
       secondary: "Greater Noida, Tilpata Karanwas",
       tertiary: "Uttar Pradesh 201311",
       gradient: "from-pink-500 to-rose-500",
-      action: "Get Directions"
+      action: "Get Directions",
+      onClick: () => window.open("https://www.google.com/maps/place/Googlypet/@28.522009,77.533879,16z/data=!4m6!3m5!1s0x390cebdee1fb682b:0x9822d36f82241f7!8m2!3d28.5220092!4d77.5338793!16s%2Fg%2F11ykh84_kn!5m1!1e1?hl=en&entry=ttu&g_ep=EgoyMDI1MTAyMC4wIKXMDSoASAFQAw%3D%3D", "_blank")
     }
   ];
 
@@ -232,6 +236,7 @@ ${formData.message || 'None provided'}`
                   <div className="text-sm text-muted-foreground">{method.secondary}</div>
                   <div className="text-xs text-muted-foreground">{method.tertiary}</div>
                   <Button 
+                    onClick={method.onClick}
                     variant="outline" 
                     size="sm" 
                     className="w-full mt-3 border-primary/30 hover:border-primary"
@@ -246,63 +251,63 @@ ${formData.message || 'None provided'}`
       </section>
 
       {/* Main Contact Section */}
-      <section className="py-20">
+      <section className="py-20" data-section="contact-forms">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-3 gap-6 md:gap-8 lg:gap-12">
             {/* Contact Forms */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2" ref={contactFormsRef}>
               <Tabs value={activeForm} onValueChange={setActiveForm} className="w-full">
-                <TabsList className="inline-flex w-auto gap-1 sm:gap-2 bg-card/50 backdrop-blur-sm border border-primary/20 rounded-full p-1 sm:p-1.5 mb-4 sm:mb-6">
+                <TabsList className="inline-flex w-full sm:w-auto gap-0.5 sm:gap-1 bg-card/50 backdrop-blur-sm border border-primary/20 rounded-full p-1 mb-3 sm:mb-6">
                   <TabsTrigger 
                     value="contact"
-                    className="h-8 sm:h-9 px-2 sm:px-4 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white transition-all duration-300"
+                    className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
                   >
-                    <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-                    <span className="text-xs sm:text-sm">General Contact</span>
+                    <MessageSquare className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
+                    <span className="hidden xs:inline">General</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="booking"
-                    className="h-8 sm:h-9 px-2 sm:px-4 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-violet-500 data-[state=active]:text-white transition-all duration-300"
+                    className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-violet-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
                   >
-                    <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-                    <span className="text-xs sm:text-sm">Book Service</span>
+                    <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
+                    <span className="hidden xs:inline">Booking</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="emergency"
-                    className="h-8 sm:h-9 px-2 sm:px-4 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white transition-all duration-300"
+                    className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
                   >
-                    <Shield className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-                    <span className="text-xs sm:text-sm">Emergency</span>
+                    <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
+                    <span className="hidden xs:inline">Emergency</span>
                   </TabsTrigger>
                 </TabsList>
 
                 {/* General Contact Form */}
                 <TabsContent value="contact">
-                  <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
-                    <CardHeader className="pb-4 sm:pb-6 lg:pb-8">
-                      <CardTitle className="text-xl sm:text-2xl text-foreground">Contact Us</CardTitle>
-                      <CardDescription className="text-sm sm:text-base">
+                  <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:min-h-[600px]">
+                    <CardHeader className="pb-3 sm:pb-4 md:pb-6 lg:pb-8">
+                      <CardTitle className="text-base sm:text-lg md:text-xl lg:text-2xl text-foreground">Contact Us</CardTitle>
+                      <CardDescription className="text-xs sm:text-sm md:text-base mt-2 sm:mt-3 md:mt-4">
                         Fill out the form below and we'll get back to you within 2 hours.
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-4 md:px-6">
                       <div>
                         {error && (
-                          <div className="mb-6 p-4 bg-red-50/50 border border-red-200 rounded-lg backdrop-blur-sm">
-                            <p className="text-red-600 text-sm">{error}</p>
+                          <div className="mb-4 sm:mb-6 p-2 sm:p-4 bg-red-50/50 border border-red-200 rounded-lg backdrop-blur-sm">
+                            <p className="text-red-600 text-xs sm:text-sm">{error}</p>
                           </div>
                         )}
                         {isSubmitted ? (
-                          <div className="text-center py-8 sm:py-12">
-                            <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-500 mx-auto mb-3 sm:mb-4" />
-                            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">Thank You!</h3>
-                            <p className="text-sm sm:text-base text-muted-foreground">Your message has been sent successfully.</p>
+                          <div className="text-center py-6 sm:py-8 md:py-12">
+                            <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 text-green-500 mx-auto mb-2 sm:mb-3 md:mb-4" />
+                            <h3 className="text-base sm:text-lg md:text-xl font-semibold text-foreground mb-1 sm:mb-2">Thank You!</h3>
+                            <p className="text-xs sm:text-sm md:text-base text-muted-foreground">Your message has been sent successfully.</p>
                           </div>
                         ) : (
-                          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 lg:space-y-8">
-                            <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-7 lg:space-y-9">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
                               <div>
-                                <Label htmlFor="name" className="text-sm sm:text-base">Your Name *</Label>
+                                <Label htmlFor="name" className="text-xs sm:text-sm md:text-base">Your Name *</Label>
                                 <Input
                                 id="name"
                                 name="name"
@@ -310,11 +315,11 @@ ${formData.message || 'None provided'}`
                                 onChange={handleChange}
                                 placeholder="John Doe"
                                 required
-                                className="mt-1 h-10 sm:h-12"
+                                className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                               />
                             </div>
                             <div>
-                              <Label htmlFor="email" className="text-sm sm:text-base">Email Address *</Label>
+                              <Label htmlFor="email" className="text-xs sm:text-sm md:text-base">Email Address *</Label>
                               <Input
                                 id="email"
                                 name="email"
@@ -323,14 +328,14 @@ ${formData.message || 'None provided'}`
                                 onChange={handleChange}
                                 placeholder="john@example.com"
                                 required
-                                className="mt-1 h-10 sm:h-12"
+                                className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                               />
                             </div>
                           </div>
 
-                          <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
                             <div>
-                              <Label htmlFor="phone" className="text-sm sm:text-base">Phone Number</Label>
+                              <Label htmlFor="phone" className="text-xs sm:text-sm md:text-base">Phone Number</Label>
                               <Input
                                 id="phone"
                                 name="phone"
@@ -338,45 +343,44 @@ ${formData.message || 'None provided'}`
                                 value={formData.phone}
                                 onChange={handleChange}
                                 placeholder="(555) 123-4567"
-                                className="mt-1 h-10 sm:h-12"
+                                className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                               />
                             </div>
                             <div>
-                              <Label htmlFor="dogName" className="text-sm sm:text-base">Pet's Name</Label>
+                              <Label htmlFor="dogName" className="text-xs sm:text-sm md:text-base">Pet's Name</Label>
                               <Input
                                 id="dogName"
                                 name="dogName"
                                 value={formData.dogName}
                                 onChange={handleChange}
                                 placeholder="Max"
-                                className="mt-1 h-10 sm:h-12"
+                                className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                               />
                             </div>
                           </div>
 
                           <div>
-                            <Label htmlFor="message" className="text-sm sm:text-base">Message *</Label>
+                            <Label htmlFor="message" className="text-xs sm:text-sm md:text-base">Message *</Label>
                             <Textarea
                               id="message"
                               name="message"
                               value={formData.message}
                               onChange={handleChange}
                               placeholder="Tell us about your pet and what you're looking for..."
-                              rows={5}
-                              required
-                              className="mt-1 sm:rows-6 lg:rows-8"
+                              rows={3}
+                              className="mt-1 text-xs sm:text-sm md:text-base resize-none md:min-h-[120px] lg:min-h-[150px]"
                             />
                           </div>
 
                           <Button
                             type="submit"
-                            size="lg"
+                            size="sm"
                             disabled={isLoading}
-                            className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white py-4 sm:py-5 lg:py-6 rounded-2xl shadow-xl text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white py-2 sm:py-2.5 md:py-3 lg:py-4 rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg text-xs sm:text-sm md:text-base disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {isLoading ? (
                               <>
-                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <svg className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
@@ -384,7 +388,7 @@ ${formData.message || 'None provided'}`
                               </>
                             ) : (
                               <>
-                                <Send className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
+                                <Send className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 mr-1 sm:mr-2" />
                                 Send Message
                               </>
                             )}
@@ -398,34 +402,34 @@ ${formData.message || 'None provided'}`
 
                 {/* Booking Form */}
                 <TabsContent value="booking">
-                  <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
-                    <CardHeader className="pb-4 sm:pb-6 lg:pb-8">
-                      <CardTitle className="text-xl sm:text-2xl text-foreground">Book a Service</CardTitle>
-                      <CardDescription className="text-sm sm:text-base">
+                  <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:min-h-[600px]">
+                    <CardHeader className="pb-3 sm:pb-4 md:pb-6 lg:pb-8">
+                      <CardTitle className="text-base sm:text-lg md:text-xl lg:text-2xl text-foreground">Book a Service</CardTitle>
+                      <CardDescription className="text-xs sm:text-sm md:text-base mt-2 sm:mt-3 md:mt-4">
                         Schedule a service or consultation. We'll confirm your appointment within 2 hours.
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-4 md:px-6">
                       {error && (
-                        <div className="mb-6 p-4 bg-red-50 border-2 border-red-500 rounded-lg backdrop-blur-sm shadow-lg">
-                          <div className="flex items-center gap-3">
-                            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-                            <p className="text-red-700 font-semibold text-sm">{error}</p>
+                        <div className="mb-4 sm:mb-6 p-2 sm:p-4 bg-red-50 border-2 border-red-500 rounded-lg backdrop-blur-sm shadow-lg">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 shrink-0" />
+                            <p className="text-red-700 font-semibold text-xs sm:text-sm">{error}</p>
                           </div>
                         </div>
                       )}
                       <div>
                         {isSubmitted ? (
-                          <div className="text-center py-8 sm:py-12">
-                            <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-500 mx-auto mb-3 sm:mb-4" />
-                            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">Booking Received!</h3>
-                            <p className="text-sm sm:text-base text-muted-foreground">We'll confirm your appointment within 2 hours.</p>
+                          <div className="text-center py-6 sm:py-8 md:py-12">
+                            <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 text-green-500 mx-auto mb-2 sm:mb-3 md:mb-4" />
+                            <h3 className="text-base sm:text-lg md:text-xl font-semibold text-foreground mb-1 sm:mb-2">Booking Received!</h3>
+                            <p className="text-xs sm:text-sm md:text-base text-muted-foreground">We'll confirm your appointment within 2 hours.</p>
                           </div>
                         ) : (
-                          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 lg:space-y-8">
-                          <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-7 lg:space-y-9">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
                             <div>
-                              <Label htmlFor="name" className="text-sm sm:text-base">Your Name *</Label>
+                              <Label htmlFor="bookingDogName" className="text-xs sm:text-sm md:text-base">Pet's Name *</Label>
                             <Input
                               id="name"
                               name="name"
@@ -433,11 +437,11 @@ ${formData.message || 'None provided'}`
                               onChange={handleChange}
                               placeholder="John Doe"
                               required
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                           <div>
-                            <Label htmlFor="email" className="text-sm sm:text-base">Email Address *</Label>
+                            <Label htmlFor="email" className="text-xs sm:text-sm md:text-base">Email Address *</Label>
                             <Input
                               id="email"
                               name="email"
@@ -446,11 +450,11 @@ ${formData.message || 'None provided'}`
                               onChange={handleChange}
                               placeholder="you@example.com"
                               required
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                           <div>
-                            <Label htmlFor="phone" className="text-sm sm:text-base">Phone Number *</Label>
+                            <Label htmlFor="phone" className="text-xs sm:text-sm md:text-base">Phone Number *</Label>
                             <Input
                               id="phone"
                               name="phone"
@@ -461,11 +465,11 @@ ${formData.message || 'None provided'}`
                               pattern="[+]?[0-9]{10,13}"
                               title="Please enter a valid phone number"
                               required
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                           <div>
-                            <Label htmlFor="dogName" className="text-sm sm:text-base">Pet's Name *</Label>
+                            <Label htmlFor="dogName" className="text-xs sm:text-sm md:text-base">Pet's Name *</Label>
                             <Input
                               id="dogName"
                               name="dogName"
@@ -473,43 +477,43 @@ ${formData.message || 'None provided'}`
                               onChange={handleChange}
                               placeholder="Max"
                               required
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                         </div>
 
-                        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 md:gap-7">
                           <div>
-                            <Label htmlFor="dogBreed" className="text-sm sm:text-base">Breed</Label>
+                            <Label htmlFor="dogBreed" className="text-xs sm:text-sm md:text-base">Breed</Label>
                             <Input
                               id="dogBreed"
                               name="dogBreed"
                               value={formData.dogBreed}
                               onChange={handleChange}
                               placeholder="Golden Retriever"
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                           <div>
-                            <Label htmlFor="dogAge" className="text-sm sm:text-base">Age</Label>
+                            <Label htmlFor="dogAge" className="text-xs sm:text-sm md:text-base">Age</Label>
                             <Input
                               id="dogAge"
                               name="dogAge"
                               value={formData.dogAge}
                               onChange={handleChange}
                               placeholder="2 years"
-                              className="mt-1 h-10 sm:h-12"
+                              className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
                             />
                           </div>
                           <div className="sm:col-span-2 md:col-span-1">
-                            <Label htmlFor="service" className="text-sm sm:text-base">Service *</Label>
+                            <Label htmlFor="service" className="text-xs sm:text-sm md:text-base">Service *</Label>
                             <select
                               id="service"
                               name="service"
                               value={formData.service}
                               onChange={handleChange}
                               required
-                              className="mt-1 w-full h-10 sm:h-12 px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-sm sm:text-base"
+                              className="mt-1 w-full h-8 sm:h-9 md:h-10 lg:h-12 px-2 sm:px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-xs sm:text-sm md:text-base"
                             >
                               <option value="">Select a service</option>
                               <option value="bath-brush">Bath and Brush</option>
@@ -526,15 +530,15 @@ ${formData.message || 'None provided'}`
                           </div>
                         </div>
 
-                        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                          <div className="sm:col-span-2 md:col-span-3">
-                            <Label htmlFor="premiumAddons" className="text-sm sm:text-base">Premium Add-ons (Optional)</Label>
+                        <div className="grid grid-cols-1 gap-3 sm:gap-5 md:gap-7">
+                          <div>
+                            <Label htmlFor="premiumAddons" className="text-xs sm:text-sm md:text-base">Premium Add-ons (Optional)</Label>
                             <select
                               id="premiumAddons"
                               name="premiumAddons"
                               value={formData.premiumAddons}
                               onChange={handleChange}
-                              className="mt-1 w-full h-10 sm:h-12 px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-sm sm:text-base"
+                              className="mt-1 w-full h-8 sm:h-9 md:h-10 lg:h-12 px-2 sm:px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-xs sm:text-sm md:text-base"
                             >
                               <option value="">No add-ons</option>
                               <option value="photo-video">Photo and Video Package</option>
@@ -545,7 +549,7 @@ ${formData.message || 'None provided'}`
                           </div>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 md:gap-6">
                           <div>
                             <Label htmlFor="preferredDate" className="text-sm sm:text-base">Preferred Date</Label>
                             <Input
@@ -583,7 +587,7 @@ ${formData.message || 'None provided'}`
                             onChange={handleChange}
                             placeholder="Any special needs, allergies, or requests..."
                             rows={4}
-                            className="mt-1 sm:rows-5 lg:rows-6"
+                            className="mt-1 sm:rows-5 lg:rows-6 md:min-h-[120px] lg:min-h-[150px]"
                           />
                         </div>
 
@@ -623,7 +627,7 @@ ${formData.message || 'None provided'}`
                         <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-red-500" />
                         Emergency Contact
                       </CardTitle>
-                      <CardDescription className="text-sm sm:text-base">
+                      <CardDescription className="text-sm sm:text-base mt-2 sm:mt-3 md:mt-4">
                         For immediate assistance or pet emergencies, use these priority contact methods.
                       </CardDescription>
                     </CardHeader>
@@ -782,7 +786,10 @@ ${formData.message || 'None provided'}`
                       </div>
                     </div>
 
-                    <Button className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600">
+                    <Button 
+                      onClick={() => window.open("https://www.google.com/maps/place/Googlypet/@28.522009,77.533879,16z/data=!4m6!3m5!1s0x390cebdee1fb682b:0x9822d36f82241f7!8m2!3d28.5220092!4d77.5338793!16s%2Fg%2F11ykh84_kn!5m1!1e1?hl=en&entry=ttu&g_ep=EgoyMDI1MTAyMC4wIKXMDSoASAFQAw%3D%3D", "_blank")}
+                      className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600"
+                    >
                       <MapPin className="w-4 h-4 mr-2" />
                       Get Directions
                     </Button>
@@ -838,10 +845,7 @@ ${formData.message || 'None provided'}`
               onClick={() => {
                 setActiveForm("contact");
                 setTimeout(() => {
-                  const element = document.querySelector('[data-value="contact"]');
-                  if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
+                  contactFormsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 100);
               }}
               variant="outline" 

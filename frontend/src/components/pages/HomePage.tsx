@@ -481,14 +481,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
-              onClick={() => onNavigate("contact")}
+              onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
               size="lg"
               className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
             >
               Book Your Visit
             </Button>
             <Button
-              onClick={() => onNavigate("testimonials")}
+              onClick={() => onNavigate({ page: "testimonials", section: "reviews-top" } as any)}
               variant="outline"
               size="lg"
               className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"
@@ -501,20 +501,26 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       {/* Service Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[95vw]! max-w-none! h-auto max-h-[70vh] overflow-y-auto p-4 sm:p-5 md:p-6 flex flex-col">
+          <style>{`
+            [data-slot="dialog-content"] [data-slot="dialog-close"] {
+              top: 1rem;
+              right: 1rem;
+            }
+          `}</style>
           {selectedService && (
             <>
-              <DialogHeader>
-                <DialogTitle className="text-3xl flex items-center gap-3">
-                  <selectedService.icon className="w-8 h-8 text-primary" />
-                  {selectedService.title}
+              <DialogHeader className="gap-1 sm:gap-2 pr-8">
+                <DialogTitle className="text-base sm:text-lg md:text-xl flex items-center gap-1.5 sm:gap-2">
+                  <selectedService.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" />
+                  <span className="line-clamp-2">{selectedService.title}</span>
                 </DialogTitle>
-                <DialogDescription className="text-lg pt-2">
+                <DialogDescription className="text-xs sm:text-sm">
                   {selectedService.subtitle}
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-6">
-                <div className="relative h-64 rounded-xl overflow-hidden">
+              <div className="space-y-2.5 sm:space-y-3">
+                <div className="relative h-36 sm:h-40 md:h-48 rounded-lg overflow-hidden">
                   <ImageWithFallback 
                     src={selectedService.image}
                     alt={selectedService.title}
@@ -522,35 +528,35 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   />
                 </div>
                 
-                <div>
-                  <h4 className="font-semibold text-foreground mb-2">About this service</h4>
-                  <p className="text-muted-foreground leading-relaxed">
+                <div className="space-y-0.5">
+                  <h4 className="font-semibold text-xs sm:text-sm text-foreground">About this service</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-tight">
                     {selectedService.description}
                   </p>
                 </div>
 
-                <div>
-                  <h4 className="font-semibold text-foreground mb-3">What's included:</h4>
-                  <ul className="space-y-2">
+                <div className="space-y-1">
+                  <h4 className="font-semibold text-xs sm:text-sm text-foreground">What's included:</h4>
+                  <ul className="space-y-0.5 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {selectedService.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-muted-foreground">
-                        <Star className="w-4 h-4 text-primary flex-shrink-0 mt-1" />
+                      <li key={idx} className="flex items-start gap-1.5 text-xs sm:text-sm text-muted-foreground">
+                        <Star className="w-3 h-3 text-primary shrink-0 mt-0.5" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t">
-                  <div>
-                    <p className="text-sm text-muted-foreground line-through">{selectedService.oldPrice}</p>
-                    <p className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5 pt-2 border-t">
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground line-through">{selectedService.oldPrice}</p>
+                    <p className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
                       {selectedService.price}
                     </p>
                   </div>
                   <Button 
-                    size="lg"
-                    className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-xl"
+                    size="sm"
+                    className="w-full sm:w-auto bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-md text-xs sm:text-sm px-4 py-2"
                     onClick={() => onNavigate("contact")}
                   >
                     Book Now
