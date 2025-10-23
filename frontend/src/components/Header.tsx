@@ -94,7 +94,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     { id: "gallery", label: "Gallery" },
     { id: "about", label: "About Us" },
     { id: "testimonials", label: "Reviews" },
-    { id: "contact", label: "Contact" }
+    { id: "contact", label: "Contact Us" }
   ] as const;
 
   const bannerTitle = banner?.title || "Limited period offer";
