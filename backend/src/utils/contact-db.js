@@ -160,6 +160,338 @@ export async function cleanupExpiredSubmissions() {
   }
 }
 
+// ============================================================
+// CONTACT METHODS - DATABASE OPERATIONS
+// ============================================================
+
+export async function getAllContactMethods() {
+  try {
+    const { data, error } = await supabase
+      .from('contact_methods')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('Error fetching contact methods:', error);
+    throw error;
+  }
+}
+
+export async function getContactMethodById(id) {
+  try {
+    const { data, error } = await supabase
+      .from('contact_methods')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error fetching contact method:', error);
+    throw error;
+  }
+}
+
+export async function updateContactMethod(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('contact_methods')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error updating contact method:', error);
+    throw error;
+  }
+}
+
+// ============================================================
+// HOURS OF OPERATION - DATABASE OPERATIONS
+// ============================================================
+
+export async function getAllHours() {
+  try {
+    const { data, error } = await supabase
+      .from('hours_of_operation')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('Error fetching hours:', error);
+    throw error;
+  }
+}
+
+export async function getHourById(id) {
+  try {
+    const { data, error } = await supabase
+      .from('hours_of_operation')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error fetching hour:', error);
+    throw error;
+  }
+}
+
+export async function updateHour(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('hours_of_operation')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error updating hour:', error);
+    throw error;
+  }
+}
+
+// ============================================================
+// QUICK FACTS - DATABASE OPERATIONS
+// ============================================================
+
+export async function getAllQuickFacts() {
+  try {
+    const { data, error } = await supabase
+      .from('quick_facts')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('Error fetching quick facts:', error);
+    throw error;
+  }
+}
+
+export async function getQuickFactById(id) {
+  try {
+    const { data, error } = await supabase
+      .from('quick_facts')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error fetching quick fact:', error);
+    throw error;
+  }
+}
+
+export async function updateQuickFact(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('quick_facts')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error updating quick fact:', error);
+    throw error;
+  }
+}
+
+// ============================================================
+// LOCATION INFO - DATABASE OPERATIONS
+// ============================================================
+
+export async function getLocationInfo() {
+  try {
+    const { data, error } = await supabase
+      .from('location_info')
+      .select('*')
+      .eq('is_active', true)
+      .limit(1)
+      .single();
+
+    if (error && error.code !== 'PGRST116') throw error; // PGRST116 = no rows found
+    return data || null;
+  } catch (error) {
+    console.error('Error fetching location info:', error);
+    throw error;
+  }
+}
+
+export async function updateLocationInfo(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('location_info')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error updating location info:', error);
+    throw error;
+  }
+}
+
+// ============================================================
+// CONTACT FAQ - DATABASE OPERATIONS
+// ============================================================
+
+export async function getAllFAQ() {
+  try {
+    const { data, error } = await supabase
+      .from('contact_faq')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    console.error('Error fetching FAQ:', error);
+    throw error;
+  }
+}
+
+export async function getFAQById(id) {
+  try {
+    const { data, error } = await supabase
+      .from('contact_faq')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error fetching FAQ item:', error);
+    throw error;
+  }
+}
+
+export async function createFAQ(question, answer, displayOrder = 999) {
+  try {
+    const { data, error } = await supabase
+      .from('contact_faq')
+      .insert([
+        {
+          question,
+          answer,
+          display_order: displayOrder,
+          is_active: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error creating FAQ:', error);
+    throw error;
+  }
+}
+
+export async function updateFAQ(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('contact_faq')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('Error updating FAQ:', error);
+    throw error;
+  }
+}
+
+export async function deleteFAQ(id) {
+  try {
+    const { error } = await supabase
+      .from('contact_faq')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    return { success: true };
+  } catch (error) {
+    console.error('Error deleting FAQ:', error);
+    throw error;
+  }
+}
+
+// ============================================================
+// COMBINED ENDPOINT - GET ALL CONTACT PAGE DATA
+// ============================================================
+
+export async function getAllContactPageData() {
+  try {
+    const [methods, hours, quickFacts, location, faq] = await Promise.all([
+      getAllContactMethods(),
+      getAllHours(),
+      getAllQuickFacts(),
+      getLocationInfo(),
+      getAllFAQ(),
+    ]);
+
+    return {
+      methods: methods || [],
+      hours: hours || [],
+      quickFacts: quickFacts || [],
+      location: location || null,
+      faq: faq || [],
+    };
+  } catch (error) {
+    console.error('Error fetching all contact page data:', error);
+    throw error;
+  }
+}
+
 export default {
   saveContactSubmission,
   getContactSubmissions,
@@ -167,4 +499,21 @@ export default {
   deleteSubmission,
   deleteAllSubmissions,
   cleanupExpiredSubmissions,
+  getAllContactMethods,
+  getContactMethodById,
+  updateContactMethod,
+  getAllHours,
+  getHourById,
+  updateHour,
+  getAllQuickFacts,
+  getQuickFactById,
+  updateQuickFact,
+  getLocationInfo,
+  updateLocationInfo,
+  getAllFAQ,
+  getFAQById,
+  createFAQ,
+  updateFAQ,
+  deleteFAQ,
+  getAllContactPageData,
 };

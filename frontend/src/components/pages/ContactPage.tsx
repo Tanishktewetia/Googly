@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle, MessageSquare, Calendar, Shield, Star, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
@@ -8,6 +8,43 @@ import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { PageType } from "../Router";
+
+interface ContactMethod {
+  id: number;
+  title: string;
+  primary: string;
+  secondary: string;
+  tertiary: string;
+  action: string;
+  onClick?: () => void;
+  gradient: string;
+  icon: any;
+}
+
+interface Hour {
+  id: number;
+  day: string;
+  hours: string;
+  status: string;
+}
+
+interface FAQ {
+  id: number;
+  question: string;
+  answer: string;
+}
+
+interface QuickFact {
+  id: number;
+  fact: string;
+}
+
+interface MapInfo {
+  id: number;
+  address: string;
+  phone: string;
+  hours: string;
+}
 
 interface ContactPageProps {
   onNavigate: (page: PageType) => void;
@@ -19,6 +56,12 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [contactMethods, setContactMethods] = useState<any[]>([]);
+  const [hours, setHours] = useState<Hour[]>([]);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [quickFacts, setQuickFacts] = useState<QuickFact[]>([]);
+  const [mapInfo, setMapInfo] = useState<MapInfo | null>(null);
+  const [dataLoading, setDataLoading] = useState(true);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -136,7 +179,8 @@ ${formData.message || 'None provided'}`
     }));
   };
 
-  const contactMethods = [
+  // Fallback hardcoded data
+  const fallbackContactMethods = [
     {
       icon: Phone,
       title: "Call Us",
@@ -169,35 +213,146 @@ ${formData.message || 'None provided'}`
     }
   ];
 
-  const hours = [
-    { day: "Monday - Friday", hours: "7:00 AM - 7:00 PM", status: "Open" },
-    { day: "Saturday", hours: "8:00 AM - 6:00 PM", status: "Open" },
-    { day: "Sunday", hours: "9:00 AM - 5:00 PM", status: "Open" },
-    { day: "Holidays", hours: "Limited Hours", status: "Call" }
+  const fallbackHours = [
+    { id: 1, day: "Monday - Friday", hours: "7:00 AM - 7:00 PM", status: "Open" },
+    { id: 2, day: "Saturday", hours: "8:00 AM - 6:00 PM", status: "Open" },
+    { id: 3, day: "Sunday", hours: "9:00 AM - 5:00 PM", status: "Open" },
+    { id: 4, day: "Holidays", hours: "Limited Hours", status: "Call" }
   ];
 
-  const faqs = [
+  // Fetch data from backend
+  useEffect(() => {
+    const fetchContactData = async () => {
+      setDataLoading(true);
+      try {
+        // Fetch contact methods
+        console.log('📡 Fetching contact methods...');
+        const methodsRes = await fetch('http://localhost:5002/api/contact/methods');
+        if (methodsRes.ok) {
+          const responseData = await methodsRes.json();
+          const methodsData = responseData.data || responseData;
+          console.log('✅ Contact methods fetched:', methodsData);
+          const methodsWithIcons = methodsData.map((method: any) => ({
+            id: method.id,
+            title: method.title,
+            primary: method.primary_text,
+            secondary: method.secondary_text,
+            tertiary: method.tertiary_text,
+            action: method.button_text,
+            gradient: method.icon_color || "from-blue-500 to-cyan-500",
+            icon: method.title.includes("Call") ? Phone : method.title.includes("Email") ? Mail : MapPin,
+            onClick: method.title.includes("Call") 
+              ? () => window.location.href = `tel:${method.primary_text}`
+              : method.title.includes("Email")
+              ? () => window.location.href = `mailto:${method.primary_text}`
+              : () => window.open(method.button_link || "https://www.google.com/maps/place/Googlypet/@28.522009,77.533879,16z/data=!4m6!3m5!1s0x390cebdee1fb682b:0x9822d36f82241f7!8m2!3d28.5220092!4d77.5338793!16s%2Fg%2F11ykh84_kn!5m1!1e1?hl=en&entry=ttu&g_ep=EgoyMDI1MTAyMC4wIKXMDSoASAFQAw%3D%3D", "_blank")
+          }));
+          setContactMethods(methodsWithIcons);
+        } else {
+          console.warn('Failed to fetch contact methods, using fallback');
+          setContactMethods(fallbackContactMethods);
+        }
+
+        // Fetch hours
+        console.log('📡 Fetching hours...');
+        const hoursRes = await fetch('http://localhost:5002/api/contact/hours');
+        if (hoursRes.ok) {
+          const responseData = await hoursRes.json();
+          const hoursData = responseData.data || responseData;
+          console.log('✅ Hours fetched:', hoursData);
+          // Map database format to component format
+          const formattedHours = hoursData.map((hour: any) => ({
+            id: hour.id,
+            day: hour.day,
+            hours: `${hour.opening_time} - ${hour.closing_time}`,
+            status: hour.status
+          }));
+          setHours(formattedHours);
+        } else {
+          console.warn('Failed to fetch hours, using fallback');
+          setHours(fallbackHours);
+        }
+
+        // Fetch FAQs (correct endpoint is /faq not /faqs)
+        console.log('📡 Fetching FAQs...');
+        const faqsRes = await fetch('http://localhost:5002/api/contact/faq');
+        if (faqsRes.ok) {
+          const responseData = await faqsRes.json();
+          const faqsData = responseData.data || responseData;
+          console.log('✅ FAQs fetched:', faqsData);
+          setFaqs(faqsData);
+        } else {
+          console.warn('Failed to fetch FAQs, using fallback');
+          setFaqs(fallbackFaqs);
+        }
+
+        // Fetch quick facts
+        console.log('📡 Fetching quick facts...');
+        const factsRes = await fetch('http://localhost:5002/api/contact/quick-facts');
+        if (factsRes.ok) {
+          const responseData = await factsRes.json();
+          const factsData = responseData.data || responseData;
+          console.log('✅ Quick facts fetched:', factsData);
+          setQuickFacts(factsData);
+        } else {
+          console.warn('Failed to fetch quick facts');
+        }
+
+        // Fetch location info
+        console.log('📡 Fetching location info...');
+        const mapRes = await fetch('http://localhost:5002/api/contact/location');
+        if (mapRes.ok) {
+          const responseData = await mapRes.json();
+          const mapData = responseData.data || responseData;
+          console.log('✅ Location info fetched:', mapData);
+          setMapInfo(mapData || null);
+        } else {
+          console.warn('Failed to fetch location info');
+        }
+      } catch (err) {
+        console.error('❌ Failed to fetch contact data:', err);
+        // Fall back to hardcoded data
+        setContactMethods(fallbackContactMethods);
+        setHours(fallbackHours);
+        setFaqs(fallbackFaqs);
+      } finally {
+        setDataLoading(false);
+      }
+    };
+
+    fetchContactData();
+  }, []);
+
+  const fallbackFaqs = [
     {
+      id: 1,
       question: "What should I bring for my pet's first visit?",
       answer: "Please bring current vaccination records (rabies, DHPP, bordetella), any medications, your pet's favorite toy or blanket, and emergency contact information."
     },
     {
+      id: 2,
       question: "How do you handle pets with special dietary needs?",
       answer: "We create custom meal plans and can accommodate any dietary restrictions or special feeding schedules. Our staff is trained in nutrition management and medication administration."
     },
     {
+      id: 3,
       question: "What's your cancellation policy?",
       answer: "We require 24 hours notice for cancellations. Same-day cancellations may incur a fee unless it's an emergency situation."
     },
     {
+      id: 4,
       question: "Do you offer tours of the facility?",
       answer: "Absolutely! We encourage all new clients to tour our facility. Free tours are available during business hours, and we can schedule special appointments for your convenience."
     },
     {
+      id: 5,
       question: "What safety protocols do you have in place?",
       answer: "We maintain strict safety protocols including 24/7 monitoring, secure facility access, health screenings, emergency procedures, and certified staff training."
     }
   ];
+
+  // Use fetched FAQs if available, otherwise use fallback
+  const displayFaqs = faqs.length > 0 ? faqs : fallbackFaqs;
 
   return (
     <div className="min-h-screen pt-8 w-full overflow-x-hidden">
@@ -827,7 +982,7 @@ ${formData.message || 'None provided'}`
           </div>
 
           <div className="space-y-6">
-            {faqs.map((faq, index) => (
+            {displayFaqs.map((faq, index) => (
               <Card key={index} className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="text-lg text-foreground">{faq.question}</CardTitle>

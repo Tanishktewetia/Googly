@@ -6,12 +6,14 @@ import jwt from 'jsonwebtoken';
 import { sendEmail } from './utils/mailer.js';
 import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
+import { initializeContactTables } from './utils/init-contact-tables.js';
 import dealsRouter from './routes/deals.js';
 import bannersRouter from './routes/banners.js';
 import navbarsRouter from './routes/navbars.js';
 import whatsappsRouter from './routes/whatsapps.js';
 import footersRouter from './routes/footers.js';
 import aboutRoutes from './routes/about.js';
+import contactRoutes from './routes/contact.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -309,6 +311,7 @@ app.use('/api/navbars', navbarsRouter);
 app.use('/api/whatsapps', whatsappsRouter);
 app.use('/api/footer', footersRouter);
 app.use('/api/about', aboutRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -328,5 +331,12 @@ app.listen(port, async () => {
     await verifyConnection();
   } catch (error) {
     console.error('Failed to verify email connection:', error);
+  }
+  
+  // Initialize contact page tables on startup
+  try {
+    await initializeContactTables();
+  } catch (error) {
+    console.error('Failed to initialize contact tables:', error);
   }
 });
