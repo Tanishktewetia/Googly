@@ -7,6 +7,7 @@ import { sendEmail } from './utils/mailer.js';
 import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
 import { initializeContactTables } from './utils/init-contact-tables.js';
+import { initializeHomePageTables } from './utils/init-home-page-tables.js';
 import dealsRouter from './routes/deals.js';
 import bannersRouter from './routes/banners.js';
 import navbarsRouter from './routes/navbars.js';
@@ -15,6 +16,7 @@ import footersRouter from './routes/footers.js';
 import aboutRoutes from './routes/about.js';
 import contactRoutes from './routes/contact.js';
 import adminLoginHistoryRoutes from './routes/admin-login-history.js';
+import homePageRoutes from './routes/home-page.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -314,6 +316,7 @@ app.use('/api/footer', footersRouter);
 app.use('/api/about', aboutRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/admin/login-history', adminLoginHistoryRoutes);
+app.use('/api/home-page', homePageRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -340,5 +343,12 @@ app.listen(port, async () => {
     await initializeContactTables();
   } catch (error) {
     console.error('Failed to initialize contact tables:', error);
+  }
+
+  // Initialize home page tables on startup
+  try {
+    await initializeHomePageTables();
+  } catch (error) {
+    console.error('Failed to initialize home page tables:', error);
   }
 });

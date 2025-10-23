@@ -1,170 +1,124 @@
-import { useState } from "react";
-import { ArrowRight, Star, Users, Heart, Shield, Award, Clock, CreditCard, Calendar } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowRight, Star, Users, Heart, Shield, Award, Clock, CreditCard } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
 import { TestimonialsCarousel } from "../TestimonialsCarousel";
 import { DealsPopup } from "../DealsPopup";
+import { ServiceDetailsModal } from "../ServiceDetailsModal";
+import { useIsMobile } from "../ui/use-mobile";
 
 interface HomePageProps {
   onNavigate: (page: PageType) => void;
 }
 
-interface Service {
-  icon: any;
-  title: string;
-  subtitle: string;
-  image: string;
-  oldPrice: string;
-  price: string;
-  features: string[];
-  description: string;
+interface Stat {
+  id: number
+  stat_key: string
+  label: string
+  icon: string
+  color: string
+  gradient_from: string
+  gradient_to: string
 }
 
+interface Service {
+  id: number
+  title: string
+  subtitle: string
+  description: string
+  image_url: string
+  icon: string
+  old_price: string
+  price: string
+  display_order: number
+  features?: Array<{ feature_text: string }>
+}
+
+interface Membership {
+  id: number
+  title: string
+  price: string
+  duration: string
+  is_popular: boolean
+  gradient_from: string
+  gradient_to: string
+  whatsapp_enabled: boolean
+  display_order: number
+  features?: Array<{ feature_text: string }>
+}
+
+const API_URL = "http://localhost:5002/api/home-page";
+
+// Icon mapping
+const iconMap: Record<string, any> = {
+  Shield,
+  Star,
+  Users,
+  Heart,
+  Award,
+  Clock,
+};
+
+const getIcon = (iconName: string) => iconMap[iconName] || Shield;
+
 export function HomePage({ onNavigate }: HomePageProps) {
+  const isMobile = useIsMobile();
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [stats, setStats] = useState<Stat[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [statsRes, servicesRes, membershipsRes] = await Promise.all([
+        fetch(`${API_URL}/stats`),
+        fetch(`${API_URL}/services`),
+        fetch(`${API_URL}/memberships`),
+      ]);
+
+      const statsData = await statsRes.json();
+      const servicesData = await servicesRes.json();
+      const membershipsData = await membershipsRes.json();
+
+      if (statsData.success) setStats(statsData.data);
+      if (servicesData.success) setServices(servicesData.data);
+      if (membershipsData.success) setMemberships(membershipsData.data);
+    } catch (error) {
+      console.error("Error fetching home page data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const openServiceDialog = (service: Service) => {
     setSelectedService(service);
     setIsDialogOpen(true);
   };
 
-  const services: Service[] = [
-    {
-      icon: Shield,
-      title: "Bath & Brush",
-      subtitle: "Essential grooming — quick & thorough",
-      image: "https://images.unsplash.com/photo-1597603413826-cd1c06b05222?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBiYXRoJTIwZ3Jvb21pbmd8ZW58MXx8fHwxNzYwODA1NzU0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹699",
-      features: ["Bath With Shampoo", "Conditioning", "Blow Drying", "Basic Haircut"],
-      description: "Our Bath & Brush service provides essential grooming to keep your pet clean, fresh, and comfortable. Includes professional shampooing, conditioning, thorough drying, and a basic haircut to maintain their coat."
-    },
-    {
-      icon: Star,
-      title: "Full Grooming",
-      subtitle: "Complete salon-style grooming",
-      image: "https://images.unsplash.com/photo-1730403257848-a38a393f1b60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBmdWxsJTIwZ3Jvb21pbmclMjBzYWxvbnxlbnwxfHx8fDE3NjA4MDU3NTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹1499",
-      price: "₹999",
-      features: ["Bath With Shampoo & Conditioner", "Full Body Haircut", "Hygiene Haircut", "Nail Trimming"],
-      description: "Experience our comprehensive Full Grooming package that includes everything your pet needs for a complete makeover. From luxurious bath and conditioning to professional full-body haircut, hygiene trimming, and nail care."
-    },
-    {
-      icon: Users,
-      title: "Hair Cut",
-      subtitle: "Simple haircut & tidy-up",
-      image: "https://images.unsplash.com/photo-1590503347339-ccd768ad83d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZXQlMjBoYWlyY3V0JTIwdHJpbW1pbmd8ZW58MXx8fHwxNzYwODA1NzU0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹799",
-      features: ["Dog Hair Cut", "Nail Clipping", "Ear Cleaning", "Face & Paws Haircut"],
-      description: "Quick and professional haircut service that keeps your pet looking neat and tidy. Includes precision cutting, nail clipping, ear cleaning, and detailed attention to face and paw grooming."
-    },
-    {
-      icon: Heart,
-      title: "Pet Park",
-      subtitle: "Safe outdoor play area",
-      image: "https://images.unsplash.com/photo-1681541017597-ebc9051f8b28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwYXJrJTIwcGxheWluZ3xlbnwxfHx8fDE3NjA4MDU3NTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹699",
-      price: "₹499",
-      features: ["Supervised Play", "Secure Fenced Area", "Refreshments"],
-      description: "Let your pet enjoy our secure, supervised outdoor play area. Perfect for exercise, socialization, and fun in a safe environment with trained staff supervision and complimentary refreshments."
-    },
-    {
-      icon: Clock,
-      title: "Night Stay",
-      subtitle: "Comfortable overnight care",
-      image: "https://images.unsplash.com/photo-1554745006-8b25b7aeb7cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBzbGVlcGluZyUyMGNvbWZvcnRhYmxlJTIwYmVkfGVufDF8fHx8MTc2MDgwNTc1NXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹799",
-      features: ["Cozy Bedding", "Daily Walks", "Photo Updates"],
-      description: "Comfortable overnight boarding with cozy bedding and personalized care. Your pet will enjoy evening walks, comfortable sleeping arrangements, and you'll receive regular photo updates for peace of mind."
-    },
-    {
-      icon: Award,
-      title: "Day Care",
-      subtitle: "Long-term care in a home-like setting",
-      image: "https://images.unsplash.com/photo-1743763959056-41bbb557272d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZXQlMjBib2FyZGluZyUyMGNhcmV8ZW58MXx8fHwxNzYwODA1NzU2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹1299",
-      price: "₹899",
-      features: ["Personalized Routines", "Daily Exercise", "Comfortable Stays"],
-      description: "Professional day care services providing a home-like environment for your pet. Includes personalized daily routines, regular exercise, play time, and comfortable resting areas with loving care throughout the day."
-    }
-  ];
-
-  const memberships = [
-    {
-      title: "Monthly Plan",
-      price: "₹10,000",
-      duration: "1 Month",
-      features: [
-        "4 Full Grooming Sessions",
-        "8 Park Visits",
-        "Daily Updates",
-        "Priority Booking",
-        "10% Discount on Add-ons"
-      ],
-      gradient: "from-violet-500 to-purple-500",
-      popular: false
-    },
-    {
-      title: "Quarterly Plan",
-      price: "₹20,000",
-      duration: "3 Months",
-      features: [
-        "12 Full Grooming Sessions",
-        "Unlimited Park Visits",
-        "Daily Photo/Video Updates",
-        "Priority Booking",
-        "15% Discount on Add-ons",
-        "Free Health Check"
-      ],
-      gradient: "from-cyan-500 to-blue-500",
-      popular: true
-    },
-    {
-      title: "Half-Yearly Plan",
-      price: "₹35,000",
-      duration: "6 Months",
-      features: [
-        "24 Full Grooming Sessions",
-        "Unlimited Park Visits",
-        "24/7 Photo/Video Access",
-        "VIP Priority Booking",
-        "20% Discount on All Services",
-        "Free Monthly Health Check",
-        "Complimentary Training Sessions"
-      ],
-      gradient: "from-pink-500 to-rose-500",
-      popular: false
-    },
-    {
-      title: "Boarding Special",
-      price: "₹1,500/day",
-      duration: "Flexible",
-      features: [
-        "24/7 Supervision",
-        "Climate Controlled Room",
-        "3 Meals + Snacks",
-        "Daily Exercise",
-        "Photo Updates",
-        "Emergency Vet Access"
-      ],
-      gradient: "from-orange-500 to-amber-500",
-      popular: false
-    }
-  ];
-
-  const getWhatsAppLink = (membership: typeof memberships[0]) => {
+  const getWhatsAppLink = (membership: Membership) => {
     const phoneNumber = "918265838679";
     const message = encodeURIComponent(
       `Hi! 👋 I'm interested in the ${membership.title} at ${membership.price}.\n\nCan you provide more details about this membership?\n\n🐾 Thank you!`
     );
     return `https://wa.me/${phoneNumber}?text=${message}`;
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -213,49 +167,27 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <div className="flex justify-center lg:justify-start mt-[0px] mr-[0px] mb-[48px] ml-[0px]">
                 <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-3xl p-1 hover:border-primary/40 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 w-full max-w-lg h-[350px]">
                   <div className="grid grid-cols-2 gap-0 h-full">
-                    {/* Top-Left Stat */}
-                    <div className="flex flex-col items-center justify-center p-4 lg:p-5 border-r border-b border-border/30 rounded-tl-3xl group/stat">
-                      <div className="mb-2">
-                        <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl flex items-center justify-center group-hover/stat:scale-110 transition-transform duration-300 shadow-lg">
-                          <Heart className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
+                    {stats.map((stat, index) => {
+                      const IconComponent = getIcon(stat.icon);
+                      return (
+                        <div key={stat.id} className={`flex flex-col items-center justify-center p-4 lg:p-5 ${
+                          index === 0 ? 'border-r border-b border-border/30 rounded-tl-3xl' :
+                          index === 1 ? 'border-b border-border/30 rounded-tr-3xl' :
+                          index === 2 ? 'border-r border-border/30 rounded-bl-3xl' :
+                          'rounded-br-3xl'
+                        } group/stat`}>
+                          <div className="mb-2">
+                            <div className={`w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-${stat.gradient_from} to-${stat.gradient_to} rounded-2xl flex items-center justify-center group-hover/stat:scale-110 transition-transform duration-300 shadow-lg`} style={{
+                              backgroundImage: `linear-gradient(to bottom right, var(--color-${stat.gradient_from}), var(--color-${stat.gradient_to}))`
+                            }}>
+                              <IconComponent className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
+                            </div>
+                          </div>
+                          <div className="text-2xl lg:text-3xl font-bold text-foreground mb-1 tracking-tight">{stat.label.split('+')[0]}+</div>
+                          <div className="text-xs font-medium text-muted-foreground text-center">{stat.label.split('+')[1]?.trim() || ''}</div>
                         </div>
-                      </div>
-                      <div className="text-2xl lg:text-3xl font-bold text-foreground mb-1 tracking-tight">500+</div>
-                      <div className="text-xs font-medium text-muted-foreground text-center">Pets Served</div>
-                    </div>
-                    
-                    {/* Top-Right Stat */}
-                    <div className="flex flex-col items-center justify-center p-4 lg:p-5 border-b border-border/30 rounded-tr-3xl group/stat">
-                      <div className="mb-2">
-                        <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-2xl flex items-center justify-center group-hover/stat:scale-110 transition-transform duration-300 shadow-lg">
-                          <Star className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
-                        </div>
-                      </div>
-                      <div className="text-2xl lg:text-3xl font-bold text-foreground mb-1 tracking-tight">97%</div>
-                      <div className="text-xs font-medium text-muted-foreground text-center">Client Retention</div>
-                    </div>
-                    
-                    {/* Bottom-Left Stat */}
-                    <div className="flex flex-col items-center justify-center p-4 lg:p-5 border-r border-border/30 rounded-bl-3xl group/stat">
-                      <div className="mb-2">
-                        <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center group-hover/stat:scale-110 transition-transform duration-300 shadow-lg">
-                          <Shield className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
-                        </div>
-                      </div>
-                      <div className="text-2xl lg:text-3xl font-bold text-foreground mb-1 tracking-tight">24/7</div>
-                      <div className="text-xs font-medium text-muted-foreground text-center">Emergency Care</div>
-                    </div>
-                    
-                    {/* Bottom-Right Stat */}
-                    <div className="flex flex-col items-center justify-center p-4 lg:p-5 rounded-br-3xl group/stat">
-                      <div className="mb-2">
-                        <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-violet-500 to-purple-500 rounded-2xl flex items-center justify-center group-hover/stat:scale-110 transition-transform duration-300 shadow-lg">
-                          <Award className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
-                        </div>
-                      </div>
-                      <div className="text-2xl lg:text-3xl font-bold text-foreground mb-1 tracking-tight">8+</div>
-                      <div className="text-xs font-medium text-muted-foreground text-center">Years Experience</div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -325,7 +257,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Features Section - Services */}
       <section className="py-24 bg-card/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -335,52 +267,54 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <Card key={index} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden">
-                <div className="relative">
-                  <div className="h-48 overflow-hidden rounded-t-lg">
-                    <ImageWithFallback 
-                      src={service.image}
-                      alt={service.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  </div>
-
-                </div>
-                <CardHeader className="text-center pb-3">
-                  <CardTitle className="text-2xl text-foreground mb-1">{service.title}</CardTitle>
-                  <p className="text-sm text-muted-foreground">{service.subtitle}</p>
-                  <div className="flex items-center justify-center gap-2 mt-3">
-                    <span className="text-sm text-muted-foreground line-through">{service.oldPrice}</span>
-                    <div className="bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-1 rounded-full">
-                      <span className="text-white">{service.price}</span>
+            {services.map((service) => {
+              const ServiceIcon = getIcon(service.icon);
+              return (
+                <Card key={service.id} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden">
+                  <div className="relative">
+                    <div className="h-48 overflow-hidden rounded-t-lg">
+                      <ImageWithFallback 
+                        src={service.image_url}
+                        alt={service.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm">
-                    {service.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-muted-foreground">
-                        <span className="text-fuchsia-400 mt-0.5">✓</span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex gap-2 pt-2">
-                    <Button 
-                      variant="outline" 
-                      className="flex-1 border-fuchsia-500/50 hover:bg-fuchsia-500/10 text-foreground"
-                      onClick={() => openServiceDialog(service)}
-                    >
-                      Know More
-                    </Button>
-                    <Button className="flex-1 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0">
-                      Book Now
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  <CardHeader className="text-center pb-3">
+                    <CardTitle className="text-2xl text-foreground mb-1">{service.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground">{service.subtitle}</p>
+                    <div className="flex items-center justify-center gap-2 mt-3">
+                      <span className="text-sm text-muted-foreground line-through">{service.old_price}</span>
+                      <div className="bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-1 rounded-full">
+                        <span className="text-white">{service.price}</span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <ul className="space-y-2 text-sm">
+                      {service.features?.map((feature, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                          <span className="text-fuchsia-400 mt-0.5">✓</span>
+                          <span>{feature.feature_text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-col md:flex-row gap-2 pt-2 md:gap-3">
+                      <Button 
+                        variant="outline" 
+                        className="md:w-2/5 border-fuchsia-500/50 hover:bg-fuchsia-500/10 text-foreground transition-all"
+                        onClick={() => openServiceDialog(service)}
+                      >
+                        Know More
+                      </Button>
+                      <Button className="md:w-3/5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0 transition-all">
+                        Book Now
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -399,27 +333,29 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {memberships.map((membership, index) => (
+            {memberships.map((membership) => (
               <Card 
-                key={index} 
+                key={membership.id}
                 className={`relative overflow-hidden bg-card/50 backdrop-blur-sm transition-all duration-300 hover:shadow-2xl ${
-                  membership.popular 
+                  membership.is_popular 
                     ? 'border-primary shadow-xl scale-105' 
                     : 'border-primary/20 hover:border-primary/40'
                 }`}
               >
-                {membership.popular && (
+                {membership.is_popular && (
                   <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
                 )}
                 <CardHeader className="text-center pb-4">
-                  {membership.popular && (
+                  {membership.is_popular && (
                     <div className="absolute top-4 right-4">
                       <div className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs px-3 py-1 rounded-full">
                         Popular
                       </div>
                     </div>
                   )}
-                  <div className={`w-16 h-16 bg-gradient-to-r ${membership.gradient} rounded-2xl mx-auto mb-4 flex items-center justify-center`}>
+                  <div className={`w-16 h-16 bg-gradient-to-r from-${membership.gradient_from} to-${membership.gradient_to} rounded-2xl mx-auto mb-4 flex items-center justify-center`} style={{
+                    backgroundImage: `linear-gradient(to right, var(--color-${membership.gradient_from}), var(--color-${membership.gradient_to}))`
+                  }}>
                     <CreditCard className="w-8 h-8 text-white" />
                   </div>
                   <CardTitle className="text-2xl text-foreground mb-2">{membership.title}</CardTitle>
@@ -428,20 +364,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-3 mb-6">
-                    {membership.features.map((feature, idx) => (
+                    {membership.features?.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <Star className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                        <span>{feature}</span>
+                        <Star className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        <span>{feature.feature_text}</span>
                       </li>
                     ))}
                   </ul>
                   <Button 
-                    className={`w-full ${
-                      membership.popular
-                        ? 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600'
-                        : `bg-gradient-to-r ${membership.gradient} hover:opacity-90`
-                    } text-white rounded-xl`}
+                    className={`w-full text-white rounded-xl`}
                     onClick={() => window.open(getWhatsAppLink(membership), '_blank')}
+                    style={{
+                      backgroundImage: `linear-gradient(to right, var(--color-${membership.gradient_from}), var(--color-${membership.gradient_to}))`
+                    }}
                   >
                     Book Now
                   </Button>
@@ -499,74 +434,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Service Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="w-[95vw]! max-w-none! h-auto max-h-[70vh] overflow-y-auto p-4 sm:p-5 md:p-6 flex flex-col">
-          <style>{`
-            [data-slot="dialog-content"] [data-slot="dialog-close"] {
-              top: 1rem;
-              right: 1rem;
-            }
-          `}</style>
-          {selectedService && (
-            <>
-              <DialogHeader className="gap-1 sm:gap-2 pr-8">
-                <DialogTitle className="text-base sm:text-lg md:text-xl flex items-center gap-1.5 sm:gap-2">
-                  <selectedService.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" />
-                  <span className="line-clamp-2">{selectedService.title}</span>
-                </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm">
-                  {selectedService.subtitle}
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-2.5 sm:space-y-3">
-                <div className="relative h-36 sm:h-40 md:h-48 rounded-lg overflow-hidden">
-                  <ImageWithFallback 
-                    src={selectedService.image}
-                    alt={selectedService.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                
-                <div className="space-y-0.5">
-                  <h4 className="font-semibold text-xs sm:text-sm text-foreground">About this service</h4>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-tight">
-                    {selectedService.description}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <h4 className="font-semibold text-xs sm:text-sm text-foreground">What's included:</h4>
-                  <ul className="space-y-0.5 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                    {selectedService.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-1.5 text-xs sm:text-sm text-muted-foreground">
-                        <Star className="w-3 h-3 text-primary shrink-0 mt-0.5" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5 pt-2 border-t">
-                  <div className="min-w-0">
-                    <p className="text-[10px] sm:text-xs text-muted-foreground line-through">{selectedService.oldPrice}</p>
-                    <p className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                      {selectedService.price}
-                    </p>
-                  </div>
-                  <Button 
-                    size="sm"
-                    className="w-full sm:w-auto bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-md text-xs sm:text-sm px-4 py-2"
-                    onClick={() => onNavigate("contact")}
-                  >
-                    Book Now
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Service Details Modal */}
+      <ServiceDetailsModal
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        service={selectedService}
+        onBookNow={() => onNavigate("contact")}
+        isMobile={isMobile}
+      />
     </div>
   );
 }
