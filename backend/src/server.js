@@ -10,6 +10,7 @@ import dealsRouter from './routes/deals.js';
 import bannersRouter from './routes/banners.js';
 import navbarsRouter from './routes/navbars.js';
 import whatsappsRouter from './routes/whatsapps.js';
+import footersRouter from './routes/footers.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -305,6 +306,7 @@ app.use('/api/deals', dealsRouter);
 app.use('/api/banners', bannersRouter);
 app.use('/api/navbars', navbarsRouter);
 app.use('/api/whatsapps', whatsappsRouter);
+app.use('/api/footer', footersRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
