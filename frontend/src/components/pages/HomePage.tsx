@@ -271,7 +271,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 <Button
-                  onClick={() => onNavigate("contact")}
+                  onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                   variant="outline"
                   size="lg"
                   className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm transition-all duration-300"
