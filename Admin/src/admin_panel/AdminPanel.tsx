@@ -8,6 +8,8 @@ import Placeholder from './components/Placeholder'
 import NotFound from './components/NotFound'
 import { ContactSubmissionsPage } from './pages/ContactSubmissionsPage'
 import DealsManager from './pages/DealsManager'
+import BannerManager from './pages/BannerManager'
+import NavbarManager from './pages/NavbarManager'
 import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
@@ -107,17 +109,26 @@ export default function AdminPanel() {
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
           <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="Ad banner" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <BannerManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="/navbar" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar 
-            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-            isMobileMenuOpen={isMobileMenuOpen}
-          />
+          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="Navbar" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <NavbarManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="/landing" element={

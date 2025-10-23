@@ -10,12 +10,75 @@ interface HeaderProps {
   onNavigate: (page: PageType) => void;
 }
 
+interface Banner {
+  id: number;
+  title: string;
+  subtitle: string;
+  is_active: boolean;
+}
+
+interface NavbarConfig {
+  id: number;
+  phone_number: string;
+  is_active: boolean;
+}
+
 export function Header({ currentPage, onNavigate }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [banner, setBanner] = useState<Banner | null>(null);
+  const [bannerLoading, setBannerLoading] = useState(true);
+  const [navbarConfig, setNavbarConfig] = useState<NavbarConfig | null>(null);
+  const [navbarLoading, setNavbarLoading] = useState(true);
 
   useEffect(() => {
     // Set dark theme by default
     document.documentElement.classList.add("dark");
+  }, []);
+
+  useEffect(() => {
+    // Fetch banner from API
+    const fetchBanner = async () => {
+      try {
+        setBannerLoading(true);
+        const response = await fetch("http://localhost:5002/api/banners");
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.is_active) {
+            setBanner(data);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch banner:", error);
+        // Silently fail - use defaults
+      } finally {
+        setBannerLoading(false);
+      }
+    };
+
+    fetchBanner();
+  }, []);
+
+  useEffect(() => {
+    // Fetch navbar config from API
+    const fetchNavbarConfig = async () => {
+      try {
+        setNavbarLoading(true);
+        const response = await fetch("http://localhost:5002/api/navbars");
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.is_active) {
+            setNavbarConfig(data);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch navbar config:", error);
+        // Silently fail - use defaults
+      } finally {
+        setNavbarLoading(false);
+      }
+    };
+
+    fetchNavbarConfig();
   }, []);
 
   const handleNavigate = (page: PageType) => {
@@ -32,14 +95,19 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     { id: "contact", label: "Contact" }
   ] as const;
 
+  const bannerTitle = banner?.title || "Limited period offer";
+  const bannerSubtitle = banner?.subtitle || "Flat 30% OFF on Grooming";
+  const phoneNumber = navbarConfig?.phone_number || "+91 8265838679";
+  const phoneNumberForLink = phoneNumber.replace(/\s/g, ""); // Remove spaces for tel: link
+
   return (
     <>
       {/* Advertisement Bar */}
       <div className="fixed top-0 left-0 right-0 z-50 h-9 flex items-center justify-center text-center bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600">
         <p className="text-sm md:text-base">
-          <span className="text-white/90">Limited period offer</span>
+          <span className="text-white/90">{bannerTitle}</span>
           {" "}
-          <span className="animate-pulse text-yellow-300 font-semibold">Flat 30% OFF on Grooming</span>
+          <span className="animate-pulse text-yellow-300 font-semibold">{bannerSubtitle}</span>
         </p>
       </div>
       
@@ -73,9 +141,9 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center space-x-4">
-            <a href="tel:+918265838679" className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href={`tel:${phoneNumberForLink}`} className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <Phone className="w-4 h-4" />
-              <span>+91 8265838679</span>
+              <span>{phoneNumber}</span>
             </a>
             <Button
               onClick={() => handleNavigate("contact")}
@@ -112,9 +180,9 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                 </button>
               ))}
               <div className="pt-4 border-t border-border space-y-3">
-                <a href="tel:+918265838679" className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <a href={`tel:${phoneNumberForLink}`} className="flex items-center space-x-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                   <Phone className="w-4 h-4" />
-                  <span>+91 8265838679</span>
+                  <span>{phoneNumber}</span>
                 </a>
                 <Button
                   onClick={() => handleNavigate("contact")}

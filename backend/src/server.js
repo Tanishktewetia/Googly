@@ -7,6 +7,8 @@ import { sendEmail } from './utils/mailer.js';
 import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
 import dealsRouter from './routes/deals.js';
+import bannersRouter from './routes/banners.js';
+import navbarsRouter from './routes/navbars.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -299,6 +301,8 @@ app.post('/api/admin/cleanup-submissions', verifyAdmin, async (req, res) => {
 
 // Routes
 app.use('/api/deals', dealsRouter);
+app.use('/api/banners', bannersRouter);
+app.use('/api/navbars', navbarsRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
