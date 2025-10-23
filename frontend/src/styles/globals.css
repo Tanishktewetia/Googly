@@ -126,6 +126,32 @@
     overflow-x: hidden;
     width: 100%;
   }
+
+  /* Scrollbar styling - 2px thin, blackish and smooth */
+  ::-webkit-scrollbar {
+    width: 2px;
+    height: 2px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0f0f0f;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a2a;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3a3a;
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a2a #0f0f0f;
+  }
 }
 
 /**
