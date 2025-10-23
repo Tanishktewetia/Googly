@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Menu, X, Sun, Moon, LogOut } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useTheme } from '../contexts/ThemeContext'
+import { useAuth } from '../contexts/AuthContext'
 
 interface TopNavbarProps {
   onMenuToggle: () => void
@@ -9,15 +11,16 @@ interface TopNavbarProps {
 
 export default function TopNavbar({ onMenuToggle, isMobileMenuOpen }: TopNavbarProps) {
   const { isDark, toggleTheme } = useTheme()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
 
   const handleLogout = () => {
-    // Clear auth and redirect to login
-    localStorage.removeItem('adminToken')
-    window.location.href = '/login'
+    logout()
+    navigate('/login', { replace: true })
   }
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 ${isDark ? 'bg-dark-sidebar' : 'bg-gray-100'} border-b ${isDark ? 'border-gray-800' : 'border-gray-300'}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 ${isDark ? 'bg-dark-sidebar' : 'bg-gray-100'} border-b ${isDark ? 'border-gray-800' : 'border-gray-300'} transition-all`}>
       <div className="flex items-center justify-between px-4 md:px-6 py-3">
         {/* Left: Hamburger + Logo */}
         <div className="flex items-center gap-3">

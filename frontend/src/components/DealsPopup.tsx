@@ -4,27 +4,95 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dial
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 
+interface DealItem {
+  text: string;
+}
+
+interface Deal {
+  id: number;
+  title: string;
+  description: string;
+  discount_percentage: number;
+  main_text: string;
+  items: DealItem[];
+  cta_text: string;
+  footer_text: string;
+  is_active: boolean;
+}
+
 interface DealsPopupProps {
   onNavigate: (page: any) => void;
 }
 
 export function DealsPopup({ onNavigate }: DealsPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [deal, setDeal] = useState<Deal | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch deals from backend
+    const fetchDeal = async () => {
+      try {
+        console.log('🔍 DealsPopup: Starting fetch from http://localhost:5002/api/deals');
+        setLoading(true);
+        setError(null);
+
+        const response = await fetch('http://localhost:5002/api/deals');
+        console.log('✅ DealsPopup: Fetch response status:', response.status);
+
+        if (response.ok) {
+          const deals = await response.json();
+          console.log('📦 DealsPopup: Received deals:', deals);
+
+          if (deals.length > 0) {
+            // Filter to active deals only
+            const activeDeal = deals.find((d: Deal) => d.is_active) || deals[0];
+            console.log('🎯 DealsPopup: Using deal:', activeDeal);
+            setDeal(activeDeal);
+          } else {
+            console.warn('⚠️ DealsPopup: No deals found in database');
+            setError('No deals available in database');
+          }
+        } else {
+          console.error('❌ DealsPopup: Response not ok, status:', response.status);
+          setError(`Failed to fetch deals: ${response.status} ${response.statusText}`);
+        }
+      } catch (error) {
+        console.error('❌ DealsPopup: Fetch error:', error);
+        if (error instanceof Error) {
+          setError(`Failed to fetch deals: ${error.message}`);
+          console.error('Error details:', error);
+        } else {
+          setError('Failed to fetch deals: Unknown error');
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDeal();
+  }, []);
 
   useEffect(() => {
     // Check if user has already seen the popup in this session
     const hasSeenPopup = sessionStorage.getItem("dealsPopupSeen");
+    console.log('📋 DealsPopup: Session check - hasSeenPopup:', hasSeenPopup, 'deal exists:', !!deal);
     
-    if (!hasSeenPopup) {
+    if (!hasSeenPopup && deal) {
+      console.log('⏱️ DealsPopup: Setting 5 second timer before showing popup...');
       // Show popup after 5 seconds
       const timer = setTimeout(() => {
+        console.log('🎉 DealsPopup: Timer fired, opening popup');
         setIsOpen(true);
         sessionStorage.setItem("dealsPopupSeen", "true");
       }, 5000);
 
       return () => clearTimeout(timer);
+    } else if (hasSeenPopup) {
+      console.log('ℹ️ DealsPopup: User already saw popup in this session');
     }
-  }, []);
+  }, [deal]);
 
   const handleClose = () => {
     setIsOpen(false);
@@ -35,12 +103,17 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
     onNavigate("contact");
   };
 
+  if (loading || !deal) {
+    console.log('🔲 DealsPopup: Returning null - loading:', loading, 'deal:', !!deal, 'error:', error);
+    return null;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-md sm:max-w-lg md:max-w-xl p-0 border-0 bg-transparent overflow-hidden">
-        <DialogTitle className="sr-only">Special Deals and Offers</DialogTitle>
+        <DialogTitle className="sr-only">{deal.title}</DialogTitle>
         <DialogDescription className="sr-only">
-          Limited time offer: Get 30% off on all grooming services including Bath and Brush, Full Grooming, and Hair Cut packages.
+          {deal.main_text}
         </DialogDescription>
         
         {/* Close button */}
@@ -82,31 +155,25 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
                   <Tag className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white">Grooming Services</h3>
-                  <p className="text-sm text-white/80">All grooming packages</p>
+                  <h3 className="text-xl font-bold text-white">{deal.title}</h3>
+                  <p className="text-sm text-white/80">{deal.description}</p>
                 </div>
               </div>
               
               <div className="text-center py-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl border border-yellow-500/30 mb-4">
                 <div className="text-5xl md:text-6xl font-bold text-yellow-300 mb-2">
-                  30% OFF
+                  {deal.discount_percentage}% OFF
                 </div>
-                <p className="text-white/90 text-sm">On all grooming services</p>
+                <p className="text-white/90 text-sm">{deal.main_text}</p>
               </div>
 
               <ul className="space-y-2 text-white/90 text-sm">
-                <li className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full" />
-                  Bath and Brush - Now ₹699 (was ₹999)
-                </li>
-                <li className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full" />
-                  Full Grooming - Starting from ₹1,049
-                </li>
-                <li className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full" />
-                  Hair Cut - Professional styling
-                </li>
+                {deal.items?.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full" />
+                    {item.text}
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -116,7 +183,7 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
                 onClick={handleBookNow}
                 className="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-semibold py-6 rounded-xl shadow-lg"
               >
-                Book Now & Save 30%
+                {deal.cta_text}
               </Button>
               <Button
                 onClick={handleClose}
@@ -129,7 +196,7 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
 
             {/* Footer note */}
             <p className="text-center text-xs text-white/60 mt-4">
-              *Offer valid for new and existing customers. T&C apply.
+              {deal.footer_text}
             </p>
           </div>
 

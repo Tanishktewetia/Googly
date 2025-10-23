@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ThemeProvider, useTheme } from './contexts/ThemeContext'
+import { useAuth } from './contexts/AuthContext'
 
 const API_URL = 'http://localhost:5002/api/admin'
 
 function LoginForm() {
   const navigate = useNavigate()
   const { isDark, toggleTheme } = useTheme()
+  const { login } = useAuth()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -31,11 +33,13 @@ function LoginForm() {
         throw new Error(data.message || 'Login failed')
       }
 
-      // Store the token
-      localStorage.setItem('adminToken', data.token)
+      // Use auth context to store token
+      login(data.token)
+      console.log('✅ Login successful')
       navigate('/admin-panel')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
+      console.error('❌ Login failed:', err)
     } finally {
       setIsLoading(false)
     }

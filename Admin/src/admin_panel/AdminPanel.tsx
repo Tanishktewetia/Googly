@@ -7,12 +7,15 @@ import Charts from './components/Charts'
 import Placeholder from './components/Placeholder'
 import NotFound from './components/NotFound'
 import { ContactSubmissionsPage } from './pages/ContactSubmissionsPage'
+import DealsManager from './pages/DealsManager'
 import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [resetKey, setResetKey] = useState(0) // Force re-render of charts
   const { isDark } = useTheme()
+  // TODO: Re-enable inactivity timer after fixing re-render issue
+  // const { remainingSeconds, isWarning } = useInactivity()
 
   // Mock stats data with randomization
   const generateStats = () => ({
@@ -66,23 +69,38 @@ export default function AdminPanel() {
     <Routes>
       <Route path="/" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <Dashboard />
         </div>
       } />
       <Route path="/bookings" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <ContactSubmissionsPage />
         </div>
       } />
       <Route path="/deals" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="Deals popup" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <DealsManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="/ad-banner" element={
@@ -94,61 +112,94 @@ export default function AdminPanel() {
       } />
       <Route path="/navbar" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Navbar" />
         </div>
       } />
       <Route path="/landing" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Landing page" />
         </div>
       } />
       <Route path="/services" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Services page" />
         </div>
       } />
       <Route path="/gallery" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Gallery page" />
         </div>
       } />
       <Route path="/about" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="About us page" />
         </div>
       } />
       <Route path="/contact" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Contact page" />
         </div>
       } />
       <Route path="/footer" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="Footer" />
         </div>
       } />
       <Route path="/whatsapp" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} isMobileMenuOpen={isMobileMenuOpen} />
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
           <PageView title="WhatsApp floating icon" />
         </div>
       } />
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={
+        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
+          <TopNavbar 
+            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+            isMobileMenuOpen={isMobileMenuOpen}
+          />
+          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+          <NotFound />
+        </div>
+      } />
     </Routes>
   )
 }

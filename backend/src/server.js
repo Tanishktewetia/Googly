@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import { sendEmail } from './utils/mailer.js';
 import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
+import dealsRouter from './routes/deals.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -24,7 +25,7 @@ const port = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5174'],
+  origin: ['http://localhost:3000', 'http://localhost:5174', 'http://localhost:5175'],
   credentials: true
 }));
 app.use(express.json());
@@ -77,6 +78,14 @@ app.post('/api/admin/login', async (req, res) => {
 app.post('/api/admin/logout', verifyAdmin, (req, res) => {
   clearActiveSession();
   res.json({ message: 'Logged out successfully' });
+});
+
+// Verify token endpoint
+app.get('/api/admin/verify', verifyAdmin, (req, res) => {
+  res.json({ 
+    message: 'Token is valid',
+    authenticated: true
+  });
 });
 
 // Protected test route
@@ -287,6 +296,9 @@ app.post('/api/admin/cleanup-submissions', verifyAdmin, async (req, res) => {
     });
   }
 });
+
+// Routes
+app.use('/api/deals', dealsRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
