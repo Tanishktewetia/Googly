@@ -171,16 +171,6 @@ export default function AdminPanel() {
           <PageView title="About us page" />
         </div>
       } />
-      <Route path="/contact" element={
-        <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
-          <TopNavbar 
-            onMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-            isMobileMenuOpen={isMobileMenuOpen}
-          />
-          <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="Contact page" />
-        </div>
-      } />
       <Route path="/footer" element={
         <div className={`min-h-screen w-screen overflow-x-hidden ${isDark ? 'bg-dark-bg' : 'bg-gray-50'} transition-colors`}>
           <TopNavbar 
