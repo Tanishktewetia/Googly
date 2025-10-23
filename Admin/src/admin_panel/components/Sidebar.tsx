@@ -1,10 +1,15 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTheme } from '../contexts/ThemeContext'
 
 interface SidebarProps {
   isOpen: boolean
   onClose: () => void
+}
+
+interface SessionInfo {
+  current_login_time: string | null
+  last_login_time: string | null
 }
 
 const navItems = [
@@ -24,6 +29,60 @@ const navItems = [
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { isDark } = useTheme()
+  const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchSessionInfo()
+    // Refresh session info every 30 seconds
+    const interval = setInterval(fetchSessionInfo, 30000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const fetchSessionInfo = async () => {
+    try {
+      const token = localStorage.getItem('adminToken')
+      if (!token) return
+
+      const response = await fetch('http://localhost:5002/api/admin/session-info', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setSessionInfo(data)
+      }
+    } catch (error) {
+      console.error('Error fetching session info:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const formatTime = (timestamp: string | null) => {
+    if (!timestamp) return '-'
+    try {
+      const date = new Date(timestamp)
+      const today = new Date()
+      const yesterday = new Date(today)
+      yesterday.setDate(yesterday.getDate() - 1)
+
+      const dateStr = date.toLocaleDateString()
+      const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+      if (dateStr === today.toLocaleDateString()) {
+        return `Today ${timeStr}`
+      } else if (dateStr === yesterday.toLocaleDateString()) {
+        return `Yesterday ${timeStr}`
+      } else {
+        return `${dateStr} ${timeStr}`
+      }
+    } catch {
+      return '-'
+    }
+  }
 
   return (
     <>
@@ -98,11 +157,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           <div className={`border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} pt-2 space-y-1 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
             <div>
               <p className="font-semibold text-xs">Last login:</p>
-              <p className="text-xs">-</p>
+              <p className="text-xs">{formatTime(sessionInfo?.last_login_time || null)}</p>
             </div>
             <div>
               <p className="font-semibold text-xs">Current login:</p>
-              <p className="text-xs">-</p>
+              <p className="text-xs">{formatTime(sessionInfo?.current_login_time || null)}</p>
             </div>
             <div className={`text-center py-1 border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} mt-1`}>
               <p className="text-xs">© 2025</p>
