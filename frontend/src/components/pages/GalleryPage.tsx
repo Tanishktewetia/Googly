@@ -181,7 +181,7 @@ export function GalleryPage({ onNavigate }: GalleryPageProps) {
             <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6">
               See the
               <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent block pb-2">
-                googlypet Difference
+                Googlypet Difference
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
