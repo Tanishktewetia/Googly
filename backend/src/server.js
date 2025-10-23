@@ -14,6 +14,7 @@ import whatsappsRouter from './routes/whatsapps.js';
 import footersRouter from './routes/footers.js';
 import aboutRoutes from './routes/about.js';
 import contactRoutes from './routes/contact.js';
+import adminLoginHistoryRoutes from './routes/admin-login-history.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -312,6 +313,7 @@ app.use('/api/whatsapps', whatsappsRouter);
 app.use('/api/footer', footersRouter);
 app.use('/api/about', aboutRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/admin/login-history', adminLoginHistoryRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

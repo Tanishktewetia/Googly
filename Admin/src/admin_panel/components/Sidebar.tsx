@@ -8,8 +8,13 @@ interface SidebarProps {
 }
 
 interface SessionInfo {
+  id?: number
+  admin_id?: string
   current_login_time: string | null
   last_login_time: string | null
+  ip_address?: string
+  user_agent?: string
+  is_logged_in?: boolean
 }
 
 const navItems = [
@@ -44,7 +49,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       const token = localStorage.getItem('adminToken')
       if (!token) return
 
-      const response = await fetch('http://localhost:5002/api/admin/session-info', {
+      const response = await fetch('http://localhost:5002/api/admin/login-history/session', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -52,7 +57,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       if (response.ok) {
         const data = await response.json()
-        setSessionInfo(data)
+        console.log('✅ Session info fetched:', data)
+        setSessionInfo(data.data)
+      } else {
+        console.warn('Failed to fetch session info:', response.statusText)
       }
     } catch (error) {
       console.error('Error fetching session info:', error)
@@ -154,17 +162,34 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </nav>
 
           {/* Footer Section */}
-          <div className={`border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} pt-2 space-y-1 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+          <div className={`border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} pt-2 space-y-2 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            {/* Last Login */}
             <div>
-              <p className="font-semibold text-xs">Last login:</p>
-              <p className="text-xs">{formatTime(sessionInfo?.last_login_time || null)}</p>
+              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Last login:</p>
+              <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+                {formatTime(sessionInfo?.last_login_time || null)}
+              </p>
             </div>
+
+            {/* Current Login */}
             <div>
-              <p className="font-semibold text-xs">Current login:</p>
-              <p className="text-xs">{formatTime(sessionInfo?.current_login_time || null)}</p>
+              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Current login:</p>
+              <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+                {formatTime(sessionInfo?.current_login_time || null)}
+              </p>
             </div>
-            <div className={`text-center py-1 border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} mt-1`}>
-              <p className="text-xs">© 2025</p>
+
+            {/* Status */}
+            <div>
+              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Status:</p>
+              <p className={`text-xs ${sessionInfo?.is_logged_in ? (isDark ? 'text-green-400' : 'text-green-600') : (isDark ? 'text-red-400' : 'text-red-600')}`}>
+                {sessionInfo?.is_logged_in ? '🟢 Logged In' : '🔴 Logged Out'}
+              </p>
+            </div>
+
+            {/* Copyright */}
+            <div className={`text-center py-1 border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} mt-2`}>
+              <p className="text-xs">© 2025 Googlypet</p>
             </div>
           </div>
         </div>
