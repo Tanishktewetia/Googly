@@ -6,6 +6,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
+import { Skeleton } from "../ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { PageType } from "../Router";
 
@@ -378,29 +379,48 @@ ${formData.message || 'None provided'}`
 
           {/* Contact Methods Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {contactMethods.map((method, index) => (
-              <Card key={index} className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group text-center">
-                <CardHeader>
-                  <div className={`w-16 h-16 bg-gradient-to-br ${method.gradient} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                    <method.icon className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-lg text-foreground">{method.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="font-semibold text-foreground text-sm break-words">{method.primary}</div>
-                  <div className="text-sm text-muted-foreground">{method.secondary}</div>
-                  <div className="text-xs text-muted-foreground">{method.tertiary}</div>
-                  <Button 
-                    onClick={method.onClick}
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full mt-3 border-primary/30 hover:border-primary"
-                  >
-                    {method.action}
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+            {!contactMethods || contactMethods.length === 0 ? (
+              // Skeleton loaders
+              [1, 2, 3].map((index) => (
+                <Card key={index} className="bg-card/50 backdrop-blur-sm border-primary/20 text-center">
+                  <CardHeader>
+                    <Skeleton className="w-16 h-16 bg-accent rounded-2xl mx-auto mb-4" />
+                    <Skeleton className="h-5 w-24 mx-auto" />
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Skeleton className="h-4 w-32 mx-auto" />
+                    <Skeleton className="h-3 w-28 mx-auto" />
+                    <Skeleton className="h-3 w-24 mx-auto" />
+                    <Skeleton className="h-8 w-full mt-3 rounded" />
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              // Actual contact methods
+              contactMethods.map((method, index) => (
+                <Card key={index} className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group text-center">
+                  <CardHeader>
+                    <div className={`w-16 h-16 bg-gradient-to-br ${method.gradient} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                      <method.icon className="w-8 h-8 text-white" />
+                    </div>
+                    <CardTitle className="text-lg text-foreground">{method.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="font-semibold text-foreground text-sm break-words">{method.primary}</div>
+                    <div className="text-sm text-muted-foreground">{method.secondary}</div>
+                    <div className="text-xs text-muted-foreground">{method.tertiary}</div>
+                    <Button 
+                      onClick={method.onClick}
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full mt-3 border-primary/30 hover:border-primary"
+                    >
+                      {method.action}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
         </div>
       </section>

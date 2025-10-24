@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Star, Users, Heart, Shield, Award, Clock, CreditCard } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Skeleton } from "../ui/skeleton";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
 import { TestimonialsCarousel } from "../TestimonialsCarousel";
@@ -267,9 +268,42 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service) => {
-              const ServiceIcon = getIcon(service.icon);
-              return (
+            {loading ? (
+              // Skeleton loaders
+              [1, 2, 3, 4, 5, 6].map((index) => (
+                <Card key={index} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 overflow-hidden">
+                  <div className="relative">
+                    <Skeleton className="h-48 w-full rounded-t-lg" />
+                  </div>
+                  <CardHeader className="text-center pb-3">
+                    <Skeleton className="h-6 w-3/4 mx-auto mb-2" />
+                    <Skeleton className="h-4 w-2/3 mx-auto mb-3" />
+                    <div className="flex items-center justify-center gap-2">
+                      <Skeleton className="h-4 w-12" />
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      {[1, 2, 3, 4].map((item) => (
+                        <div key={item} className="flex items-center gap-2">
+                          <Skeleton className="h-4 w-4 rounded" />
+                          <Skeleton className="h-4 flex-1" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex gap-3">
+                      <Skeleton className="h-10 w-2/5 rounded-lg" />
+                      <Skeleton className="h-10 w-3/5 rounded-lg" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              // Actual services
+              services.map((service) => {
+                const ServiceIcon = getIcon(service.icon);
+                return (
                 <Card key={service.id} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden">
                   <div className="relative">
                     <div className="h-48 overflow-hidden rounded-t-lg">
@@ -307,14 +341,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
                       >
                         Know More
                       </Button>
-                      <Button className="md:w-3/5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0 transition-all">
+                      <Button 
+                        onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
+                        className="md:w-3/5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0 transition-all">
                         Book Now
                       </Button>
                     </div>
                   </CardContent>
                 </Card>
               );
-            })}
+              })
+            )}
           </div>
         </div>
       </section>

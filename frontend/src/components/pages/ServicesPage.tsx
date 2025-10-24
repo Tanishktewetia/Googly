@@ -1,89 +1,78 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Home, Scissors, Calendar, Users, Heart, Shield, Clock, Star, CheckCircle, ArrowRight, Award, Play, Plane, Crown } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
+import { Skeleton } from "../ui/skeleton";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
+import { ServiceDetailsModal } from "../ServiceDetailsModal";
+import { useIsMobile } from "../ui/use-mobile";
 
 interface ServicesPageProps {
   onNavigate: (page: PageType) => void;
 }
 
 interface Service {
-  icon: any;
+  id?: number;
+  icon?: any;
   title: string;
   subtitle: string;
-  image: string;
-  oldPrice: string;
+  image?: string;
+  image_url?: string;
+  oldPrice?: string;
+  old_price?: string;
   price: string;
-  features: string[];
-  description: string;
+  features?: string[] | Array<{ feature_text: string }>;
+  description?: string;
+  display_order?: number;
 }
 
+// Icon mapping
+const iconMap: Record<string, any> = {
+  Shield,
+  Star,
+  Users,
+  Heart,
+  Award,
+  Clock,
+};
+
+const getIcon = (iconName?: string) => iconMap[iconName || "Shield"] || Shield;
+
+const API_URL = "http://localhost:5002/api/home-page";
+
 export function ServicesPage({ onNavigate }: ServicesPageProps) {
-  const services: Service[] = [
-    {
-      icon: Shield,
-      title: "Bath & Brush",
-      subtitle: "Essential grooming — quick & thorough",
-      image: "https://images.unsplash.com/photo-1597603413826-cd1c06b05222?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBiYXRoJTIwZ3Jvb21pbmd8ZW58MXx8fHwxNzYwODA1NzU0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹699",
-      features: ["Bath With Shampoo", "Conditioning", "Blow Drying", "Basic Haircut", "Ear Cleaning", "Nail Filing"],
-      description: "Our Bath & Brush service provides essential grooming to keep your pet clean, fresh, and comfortable."
-    },
-    {
-      icon: Star,
-      title: "Full Grooming",
-      subtitle: "Complete salon-style grooming",
-      image: "https://images.unsplash.com/photo-1730403257848-a38a393f1b60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBmdWxsJTIwZ3Jvb21pbmclMjBzYWxvbnxlbnwxfHx8fDE3NjA4MDU3NTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹1499",
-      price: "₹999",
-      features: ["Bath With Shampoo & Conditioner", "Full Body Haircut", "Hygiene Haircut", "Nail Trimming", "Ear Cleaning", "Teeth Brushing"],
-      description: "Experience our comprehensive Full Grooming package for a complete makeover."
-    },
-    {
-      icon: Users,
-      title: "Hair Cut",
-      subtitle: "Simple haircut & tidy-up",
-      image: "https://images.unsplash.com/photo-1590503347339-ccd768ad83d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZXQlMjBoYWlyY3V0JTIwdHJpbW1pbmd8ZW58MXx8fHwxNzYwODA1NzU0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹799",
-      features: ["Dog Hair Cut", "Nail Clipping", "Ear Cleaning", "Face & Paws Haircut", "Eye Area Trim", "Sanitary Trim"],
-      description: "Quick and professional haircut service that keeps your pet looking neat and tidy."
-    },
-    {
-      icon: Heart,
-      title: "Pet Park",
-      subtitle: "Safe outdoor play area",
-      image: "https://images.unsplash.com/photo-1681541017597-ebc9051f8b28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwYXJrJTIwcGxheWluZ3xlbnwxfHx8fDE3NjA4MDU3NTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹699",
-      price: "₹499",
-      features: ["Supervised Play", "Secure Fenced Area", "Refreshments", "Social Interaction", "Exercise Equipment", "Water Stations"],
-      description: "Let your pet enjoy our secure, supervised outdoor play area."
-    },
-    {
-      icon: Clock,
-      title: "Night Stay",
-      subtitle: "Comfortable overnight care",
-      image: "https://images.unsplash.com/photo-1554745006-8b25b7aeb7cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBzbGVlcGluZyUyMGNvbWZvcnRhYmxlJTIwYmVkfGVufDF8fHx8MTc2MDgwNTc1NXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹999",
-      price: "₹799",
-      features: ["Cozy Bedding", "Daily Walks", "Photo Updates", "Climate Control", "Night Supervision", "Evening Meal"],
-      description: "Comfortable overnight boarding with cozy bedding and personalized care."
-    },
-    {
-      icon: Award,
-      title: "Day Care",
-      subtitle: "Long-term care in a home-like setting",
-      image: "https://images.unsplash.com/photo-1743763959056-41bbb557272d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZXQlMjBib2FyZGluZyUyMGNhcmV8ZW58MXx8fHwxNzYwODA1NzU2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      oldPrice: "₹1299",
-      price: "₹899",
-      features: ["Personalized Routines", "Daily Exercise", "Comfortable Stays", "Meal Management", "Activity Reports", "Socialization"],
-      description: "Professional day care services providing a home-like environment for your pet."
+  const isMobile = useIsMobile();
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
+
+  const fetchServices = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_URL}/services`);
+      const data = await response.json();
+      
+      if (data.success && data.data) {
+        setServices(data.data);
+      }
+    } catch (error) {
+      console.error("Error fetching services:", error);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  const openServiceDialog = (service: Service) => {
+    setSelectedService(service);
+    setIsDialogOpen(true);
+  };
 
   const luxuryDayBoarding = {
     icon: Crown,
@@ -262,59 +251,97 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
       </section>
 
       {/* Service Tiles Section */}
-      <section className="py-20">
+      <section className="py-24 bg-card/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Choose Your
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent"> Care Package</span>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">Choose Your Care Package</span>
             </h2>
-            <p className="text-xl text-slate-300 max-w-2xl mx-auto">
-              Select the perfect service for your pet's unique needs
-            </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-            {services.map((service, index) => (
-              <Card key={index} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden">
-                <div className="relative">
-                  <div className="h-48 overflow-hidden rounded-t-lg">
-                    <ImageWithFallback 
-                      src={service.image}
-                      alt={service.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
+          {loading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1, 2, 3, 4, 5, 6].map((index) => (
+                <Card key={index} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 overflow-hidden">
+                  <div className="relative">
+                    <Skeleton className="h-48 w-full rounded-t-lg" />
                   </div>
-                </div>
-                <CardHeader className="text-center pb-3">
-                  <CardTitle className="text-2xl text-foreground mb-1">{service.title}</CardTitle>
-                  <p className="text-sm text-muted-foreground">{service.subtitle}</p>
-                  <div className="flex items-center justify-center gap-2 mt-3">
-                    <span className="text-sm text-muted-foreground line-through">{service.oldPrice}</span>
-                    <div className="bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-1 rounded-full">
-                      <span className="text-white">{service.price}</span>
+                  <CardHeader className="text-center pb-3">
+                    <Skeleton className="h-6 w-3/4 mx-auto mb-2" />
+                    <Skeleton className="h-4 w-2/3 mx-auto mb-3" />
+                    <div className="flex items-center justify-center gap-2">
+                      <Skeleton className="h-4 w-12" />
+                      <Skeleton className="h-6 w-20 rounded-full" />
                     </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm">
-                    {service.features.slice(0, 4).map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-muted-foreground">
-                        <span className="text-fuchsia-400 mt-0.5">✓</span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button 
-                    onClick={() => onNavigate("contact")}
-                    className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0"
-                  >
-                    Book Now
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      {[1, 2, 3, 4].map((item) => (
+                        <div key={item} className="flex items-center gap-2">
+                          <Skeleton className="h-4 w-4 rounded" />
+                          <Skeleton className="h-4 flex-1" />
+                        </div>
+                      ))}
+                    </div>
+                    <Skeleton className="h-10 w-full rounded-lg" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {services.map((service) => {
+                const ServiceIcon = getIcon(service.icon);
+                return (
+                  <Card key={service.id} className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden">
+                    <div className="relative">
+                      <div className="h-48 overflow-hidden rounded-t-lg">
+                        <ImageWithFallback 
+                          src={service.image_url}
+                          alt={service.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        />
+                      </div>
+                    </div>
+                    <CardHeader className="text-center pb-3">
+                      <CardTitle className="text-2xl text-foreground mb-1">{service.title}</CardTitle>
+                      <p className="text-sm text-muted-foreground">{service.subtitle}</p>
+                      <div className="flex items-center justify-center gap-2 mt-3">
+                        <span className="text-sm text-muted-foreground line-through">{service.old_price}</span>
+                        <div className="bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-1 rounded-full">
+                          <span className="text-white">{service.price}</span>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <ul className="space-y-2 text-sm">
+                        {service.features?.map((feature, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                            <span className="text-fuchsia-400 mt-0.5">✓</span>
+                            <span>{feature.feature_text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-col md:flex-row gap-2 pt-2 md:gap-3">
+                        <Button 
+                          variant="outline" 
+                          className="md:w-2/5 border-fuchsia-500/50 hover:bg-fuchsia-500/10 text-foreground transition-all"
+                          onClick={() => openServiceDialog(service)}
+                        >
+                          Know More
+                        </Button>
+                        <Button 
+                          onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
+                          className="md:w-3/5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0 transition-all">
+                          Book Now
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -344,7 +371,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                 </div>
 
                 <Button
-                  onClick={() => onNavigate("contact")}
+                  onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                   className={`bg-gradient-to-r ${luxuryDayBoarding.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
                 >
                   Book Luxury Boarding
@@ -422,7 +449,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                 </div>
 
                 <Button
-                  onClick={() => onNavigate("contact")}
+                  onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                   className={`bg-gradient-to-r ${adventurousWalk.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
                 >
                   Book Adventure Walk
@@ -460,7 +487,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                 </div>
 
                 <Button
-                  onClick={() => onNavigate("contact")}
+                  onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                   className={`bg-gradient-to-r ${playingSessions.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
                 >
                   Book Playing Session
@@ -624,6 +651,32 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Service Details Modal */}
+      <ServiceDetailsModal
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        service={selectedService ? {
+          id: selectedService.id || 0,
+          title: selectedService.title,
+          subtitle: selectedService.subtitle,
+          description: selectedService.description || '',
+          image_url: selectedService.image_url || selectedService.image || '',
+          icon: selectedService.icon || 'Shield',
+          old_price: selectedService.old_price || selectedService.oldPrice || '',
+          price: selectedService.price,
+          features: Array.isArray(selectedService.features)
+            ? selectedService.features.map((f: any) => ({
+                feature_text: typeof f === 'string' ? f : f.feature_text
+              }))
+            : []
+        } : null}
+        onBookNow={() => {
+          setIsDialogOpen(false);
+          onNavigate("contact");
+        }}
+        isMobile={isMobile}
+      />
     </div>
   );
 }

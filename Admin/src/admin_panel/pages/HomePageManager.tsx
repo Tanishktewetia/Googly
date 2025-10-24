@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
+import { useToast } from '../contexts/ToastContext'
 import { Edit2, Save, X, Plus, Trash2, ChevronDown, ChevronUp, AlertCircle, Check, Upload } from 'lucide-react'
 
 interface Stat {
@@ -60,6 +61,7 @@ const API_URL = 'http://localhost:5002/api/home-page'
 
 export default function HomePageManager({ page }: HomePageManagerProps) {
   const { isDark } = useTheme()
+  const { showToast } = useToast()
 
   // State management
   const [stats, setStats] = useState<Stat[]>([])
@@ -80,8 +82,6 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
   })
 
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
 
   const [expandedSections, setExpandedSections] = useState({
     stats: true,
@@ -100,7 +100,6 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
   const fetchAllData = async () => {
     try {
       setLoading(true)
-      setError(null)
       const [statsRes, servicesRes, membershipsRes] = await Promise.all([
         fetch(`${API_URL}/stats`),
         fetch(`${API_URL}/services`),
@@ -116,20 +115,18 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
       if (membershipsData.success) setMemberships(membershipsData.data)
     } catch (err) {
       console.error('Error fetching data:', err)
-      setError('Failed to load data')
+      showToast('Failed to load data', 'error')
     } finally {
       setLoading(false)
     }
   }
 
   const showSuccess = (msg: string) => {
-    setSuccess(msg)
-    setTimeout(() => setSuccess(null), 3000)
+    showToast(msg, 'success', 3000)
   }
 
   const showError = (msg: string) => {
-    setError(msg)
-    setTimeout(() => setError(null), 5000)
+    showToast(msg, 'error', 5000)
   }
 
   // ============================================================
@@ -415,24 +412,7 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
 
   return (
     <div className={`space-y-6 ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      {/* Success/Error Messages */}
-      {success && (
-        <div className={`p-4 rounded-lg flex items-center gap-2 ${
-          isDark ? 'bg-green-900 text-green-200' : 'bg-green-100 text-green-700'
-        }`}>
-          <Check size={20} />
-          <span>{success}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className={`p-4 rounded-lg flex items-center gap-2 ${
-          isDark ? 'bg-red-900 text-red-200' : 'bg-red-100 text-red-700'
-        }`}>
-          <AlertCircle size={20} />
-          <span>{error}</span>
-        </div>
-      )}
+      {/* Toast notifications are now handled by ToastProvider - no need for inline alerts */}
 
       {/* STATS SECTION */}
       <div className={`p-6 rounded-lg ${isDark ? 'bg-gray-800' : 'bg-white'}`}>
