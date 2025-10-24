@@ -171,14 +171,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               </p>
             </div>
 
-            {/* Current Login */}
-            <div>
-              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Current login:</p>
-              <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
-                {formatTime(sessionInfo?.current_login_time || null)}
-              </p>
-            </div>
-
             {/* Status */}
             <div>
               <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Status:</p>
