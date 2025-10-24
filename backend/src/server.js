@@ -8,6 +8,7 @@ import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contac
 import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
 import { initializeContactTables } from './utils/init-contact-tables.js';
 import { initializeHomePageTables } from './utils/init-home-page-tables.js';
+import { recordAdminLogin, recordAdminLogout } from './utils/admin-login-db.js';
 import dealsRouter from './routes/deals.js';
 import bannersRouter from './routes/banners.js';
 import navbarsRouter from './routes/navbars.js';
@@ -78,6 +79,19 @@ app.post('/api/admin/login', async (req, res) => {
     // Set as active session (invalidates any previous session)
     setActiveSession(token);
 
+    // Record login to database
+    try {
+      await recordAdminLogin({
+        adminId: 'admin',
+        sessionToken: token,
+        ipAddress: req.ip || 'Unknown',
+        userAgent: req.get('user-agent') || 'Unknown',
+      });
+    } catch (loginHistoryError) {
+      console.error('Error recording login history:', loginHistoryError);
+      // Don't fail the login if history recording fails
+    }
+
     res.json({ token });
   } catch (error) {
     console.error('Login error:', error);
@@ -85,9 +99,26 @@ app.post('/api/admin/login', async (req, res) => {
   }
 });
 
-app.post('/api/admin/logout', verifyAdmin, (req, res) => {
-  clearActiveSession();
-  res.json({ message: 'Logged out successfully' });
+app.post('/api/admin/logout', verifyAdmin, async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    
+    // Record logout to database
+    try {
+      if (token) {
+        await recordAdminLogout(token);
+      }
+    } catch (logoutHistoryError) {
+      console.error('Error recording logout history:', logoutHistoryError);
+      // Don't fail the logout if history recording fails
+    }
+    
+    clearActiveSession();
+    res.json({ message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    res.status(500).json({ message: 'Error during logout' });
+  }
 });
 
 // Verify token endpoint
