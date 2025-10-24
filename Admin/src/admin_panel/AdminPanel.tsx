@@ -43,13 +43,13 @@ export default function AdminPanel() {
     <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
       <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
         <div className="max-w-7xl">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 sm:gap-0 mt-2 sm:mt-0">
             <h2 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Dashboard
             </h2>
             <button
               onClick={handleReset}
-              className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+              className={`px-4 py-2 rounded-lg font-semibold transition-colors whitespace-nowrap ${
                 isDark
                   ? 'bg-accent-orange hover:bg-orange-600 text-white'
                   : 'bg-orange-600 hover:bg-orange-700 text-white'

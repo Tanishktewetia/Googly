@@ -272,7 +272,7 @@ export function ContactSubmissionsPage() {
 
             {/* Delete All Button */}
             {submissions.length > 0 && (
-              <div className="mt-8 flex justify-end">
+              <div className="mt-8 flex justify-center md:justify-end">
                 <button
                   onClick={deleteAllSubmissions}
                   className="px-6 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition-colors flex items-center gap-2"

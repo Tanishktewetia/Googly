@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { useToast } from '../contexts/ToastContext'
 import { Edit2, Save, X, Plus, Trash2, ChevronDown, ChevronUp, Upload } from 'lucide-react'
@@ -257,16 +257,28 @@ export default function ServicesPageManager() {
   // ============================================================
 
   const handleAddLandingService = () => {
-    setEditingLandingServiceId(null)
+    // Set to 0 to indicate "creating new" (truthy for render check but falsy for save logic)
+    setEditingLandingServiceId(0)
     setLandingServiceForm({ title: '', subtitle: '', description: '', image_url: null, old_price: '', price: '', features: [] })
     setLandingImagePreview(null)
     setLandingServiceImageFile(null)
+    // scroll to the form area after rendering
+    setTimeout(() => {
+      landingFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 120)
   }
+
+  // ref to the landing service form so we can scroll to it when editing/adding
+  const landingFormRef = useRef<HTMLDivElement | null>(null)
 
   const handleEditLandingService = (service: any) => {
     setEditingLandingServiceId(service.id)
     setLandingServiceForm({ ...service, features: (service.features || []).map((f: any) => f.feature_text || f) })
     if (service.image_url) setLandingImagePreview(service.image_url)
+    // scroll to the edit/create form when an item is selected for editing
+    setTimeout(() => {
+      landingFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 80)
   }
 
   const handleLandingServiceImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -647,7 +659,7 @@ export default function ServicesPageManager() {
 
             {/* Render create/edit form when editingLandingServiceId set or we have a form started */}
             {(editingLandingServiceId !== null || (landingServiceForm && landingServiceForm.title)) && (
-              <div className={`p-4 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
+              <div ref={landingFormRef} className={`p-4 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -720,7 +732,7 @@ export default function ServicesPageManager() {
                         <img src={landingImagePreview} alt="Preview" className="w-full h-full object-cover" />
                       </div>
                     )}
-                    <div className="flex gap-2 items-center">
+                    <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
                       <input
                         type="text"
                         placeholder="Paste image URL (Unsplash or external)"
@@ -729,9 +741,9 @@ export default function ServicesPageManager() {
                           setLandingImagePreview(e.target.value)
                           setLandingServiceForm({ ...landingServiceForm, image_url: e.target.value })
                         }}
-                        className={`flex-1 px-3 py-2 rounded border ${isDark ? 'bg-gray-600 border-gray-500 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                        className={`flex-1 px-3 py-2 rounded border w-full ${isDark ? 'bg-gray-600 border-gray-500 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                       />
-                      <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded cursor-pointer border border-dashed">
+                      <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded cursor-pointer border border-dashed w-full sm:w-auto justify-center sm:justify-start">
                         <Upload size={16} />
                         <span className="text-sm">Upload</span>
                         <input type="file" accept="image/*" onChange={handleLandingServiceImageChange} className="hidden" />
@@ -756,9 +768,9 @@ export default function ServicesPageManager() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2 justify-end">
-                    <button onClick={handleSaveLandingService} className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Save</button>
-                    <button onClick={handleCancelLandingEdit} className={`px-4 py-2 rounded ${isDark ? 'bg-gray-600 text-white' : 'bg-gray-200 text-gray-800'}`}>Cancel</button>
+                  <div className="flex flex-col sm:flex-row gap-2 justify-end">
+                    <button onClick={handleSaveLandingService} className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 w-full sm:w-auto">Save</button>
+                    <button onClick={handleCancelLandingEdit} className={`px-4 py-2 rounded w-full sm:w-auto ${isDark ? 'bg-gray-600 text-white' : 'bg-gray-200 text-gray-800'}`}>Cancel</button>
                   </div>
                 </div>
               </div>
@@ -767,22 +779,22 @@ export default function ServicesPageManager() {
             {/* List of landing services */}
             {landingServices.map((svc) => (
               <div key={svc.id} className={`p-4 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
-                <div className="flex gap-4 items-start">
+                <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
                   {svc.image_url && (
-                    <div className="w-20 h-20 rounded overflow-hidden flex-shrink-0">
+                    <div className="w-full md:w-20 h-40 md:h-20 rounded overflow-hidden flex-shrink-0">
                       <img src={svc.image_url} alt={svc.title} className="w-full h-full object-cover" />
                     </div>
                   )}
-                  <div className="flex-1">
+                  <div className="flex-1 w-full">
                     <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{svc.title}</h3>
                     <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{svc.subtitle}</p>
                     <div className="mt-2 flex items-center gap-4">
                       <span className={`text-sm font-medium ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{svc.old_price} → {svc.price}</span>
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => handleEditLandingService(svc)} className="px-3 py-2 bg-blue-600 text-white rounded">Edit</button>
-                    <button onClick={() => handleDeleteLandingService(svc.id)} className="px-3 py-2 bg-red-600 text-white rounded">Delete</button>
+                  <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                    <button onClick={() => handleEditLandingService(svc)} className="px-3 py-2 bg-blue-600 text-white rounded flex-1 sm:flex-none">Edit</button>
+                    <button onClick={() => handleDeleteLandingService(svc.id)} className="px-3 py-2 bg-red-600 text-white rounded flex-1 sm:flex-none">Delete</button>
                   </div>
                 </div>
               </div>
@@ -1098,7 +1110,7 @@ function ServiceForm({
             />
           </div>
         )}
-        <div className="flex gap-2 items-center">
+        <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
           <input
             type="text"
             placeholder="Paste image URL (Unsplash or external)"
@@ -1106,7 +1118,7 @@ function ServiceForm({
             onChange={(e) => setService({ ...service, image_url: e.target.value })}
             className={`flex-1 px-3 py-2 rounded border ${isDark ? 'bg-gray-600 border-gray-500 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
           />
-          <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded cursor-pointer border border-dashed">
+          <label className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded cursor-pointer border border-dashed w-full sm:w-auto justify-center sm:justify-start">
             <Upload size={16} />
             <span className="text-sm">Upload</span>
             <input type="file" accept="image/*" onChange={onImageChange} className="hidden" />

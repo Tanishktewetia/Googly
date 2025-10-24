@@ -473,16 +473,16 @@ export default function ContactUsManager() {
                           className={`w-full px-4 py-2 border ${borderClass} rounded-lg ${inputBgClass}`}
                         />
                       </div>
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex flex-col sm:flex-row gap-3 mt-4">
                         <button
                           onClick={handleUpdateMethod}
-                          className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
                         >
                           <Save className="w-4 h-4" /> Save
                         </button>
                         <button
                           onClick={() => setEditingMethodId(null)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex-1 sm:flex-none"
                         >
                           <X className="w-4 h-4" /> Cancel
                         </button>
@@ -492,13 +492,13 @@ export default function ContactUsManager() {
                     <>
                       <div className="mb-4">
                         <h3 className={`text-lg font-semibold ${textClass}`}>{method.title}</h3>
-                        <p className={isDark ? 'text-slate-400' : 'text-slate-600'} style={{ marginTop: '0.5rem' }}>
+                        <p className={`${isDark ? 'text-slate-400' : 'text-slate-600'} break-words whitespace-normal`} style={{ marginTop: '0.5rem' }}>
                           {method.primary_text}
                         </p>
-                        <p className={isDark ? 'text-slate-400' : 'text-slate-600'} style={{ marginTop: '0.25rem' }}>
+                        <p className={`${isDark ? 'text-slate-400' : 'text-slate-600'} break-words whitespace-normal`} style={{ marginTop: '0.25rem' }}>
                           {method.secondary_text}
                         </p>
-                        <p className={isDark ? 'text-slate-400' : 'text-slate-600'} style={{ marginTop: '0.25rem' }}>
+                        <p className={`${isDark ? 'text-slate-400' : 'text-slate-600'} break-words whitespace-normal`} style={{ marginTop: '0.25rem' }}>
                           {method.tertiary_text}
                         </p>
                       </div>
@@ -566,16 +566,16 @@ export default function ContactUsManager() {
                           <option value="Call">Call</option>
                         </select>
                       </div>
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex flex-col sm:flex-row gap-3 mt-4">
                         <button
                           onClick={handleUpdateHour}
-                          className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
                         >
                           <Save className="w-4 h-4" /> Save
                         </button>
                         <button
                           onClick={() => setEditingHourId(null)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex-1 sm:flex-none"
                         >
                           <X className="w-4 h-4" /> Cancel
                         </button>
@@ -640,16 +640,16 @@ export default function ContactUsManager() {
                           className={`w-full px-4 py-2 border ${borderClass} rounded-lg ${inputBgClass}`}
                         />
                       </div>
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex flex-col sm:flex-row gap-3 mt-4">
                         <button
                           onClick={handleUpdateFact}
-                          className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
                         >
                           <Save className="w-4 h-4" /> Save
                         </button>
                         <button
                           onClick={() => setEditingFactId(null)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex-1 sm:flex-none"
                         >
                           <X className="w-4 h-4" /> Cancel
                         </button>
@@ -751,16 +751,16 @@ export default function ContactUsManager() {
                       step="0.000001"
                     />
                   </div>
-                  <div className="flex gap-3 mt-4">
+                  <div className="flex flex-col sm:flex-row gap-3 mt-4">
                     <button
                       onClick={handleUpdateLocation}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+                      className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
                     >
                       <Save className="w-4 h-4" /> Save
                     </button>
                     <button
                       onClick={() => setEditingLocationId(null)}
-                      className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
+                      className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex-1 sm:flex-none"
                     >
                       <X className="w-4 h-4" /> Cancel
                     </button>
@@ -884,16 +884,16 @@ export default function ContactUsManager() {
                           rows={4}
                         />
                       </div>
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex flex-col sm:flex-row gap-3 mt-4">
                         <button
                           onClick={handleUpdateFaq}
-                          className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
                         >
                           <Save className="w-4 h-4" /> Save
                         </button>
                         <button
                           onClick={() => setEditingFaqId(null)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex-1 sm:flex-none"
                         >
                           <X className="w-4 h-4" /> Cancel
                         </button>

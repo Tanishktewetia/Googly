@@ -459,7 +459,7 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                           } focus:outline-none`}
                         />
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <button
                           onClick={handleSaveStat}
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
@@ -672,7 +672,7 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                         />
                       </div>
 
-                      <div className="flex gap-2 pt-4">
+                      <div className="flex flex-col sm:flex-row gap-2 pt-4">
                         <button
                           onClick={isAddingTeam ? handleCreateTeam : handleSaveTeam}
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
@@ -762,7 +762,7 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                         : 'border-gray-200 bg-white'
                     }`}
                   >
-                    <div className="flex justify-between items-start gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                       <div className="flex-1">
                         {member.photo_url && (
                           <img
@@ -771,9 +771,27 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                             className="w-20 h-20 object-cover rounded-lg mb-3"
                           />
                         )}
-                        <h3 className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                          {member.name}
-                        </h3>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                            {member.name}
+                          </h3>
+                          <div className="flex gap-1">
+                            <button
+                              onClick={() => handleEditTeam(member)}
+                              className="p-1 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded inline-flex"
+                              title="Edit member"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteTeam(member.id)}
+                              className="p-1 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded inline-flex"
+                              title="Delete member"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
                         <p className="text-blue-500 font-semibold">{member.title}</p>
                         <p className={`text-sm mt-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                           {member.experience}
@@ -781,20 +799,6 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                         <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                           {member.specialization}
                         </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => handleEditTeam(member)}
-                          className="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
-                        >
-                          <Edit2 size={20} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTeam(member.id)}
-                          className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg"
-                        >
-                          <Trash2 size={20} />
-                        </button>
                       </div>
                     </div>
                   </div>
@@ -920,7 +924,7 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                           } focus:outline-none`}
                         />
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <button
                           onClick={handleSaveJourney}
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
@@ -939,9 +943,9 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex justify-between items-start">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
+                        <div className="flex items-center gap-2 mb-2 flex-wrap">
                           <h3 className="text-2xl font-bold text-blue-500">{event.year}</h3>
                           <span
                             className={`text-xs px-3 py-1 rounded-full font-semibold ${
@@ -954,8 +958,16 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                                 : 'bg-amber-100 text-amber-800 border border-amber-300'
                             }`}
                           >
-                            {event.event_type === 'achievement' ? '✓ Achievement' : '⭐ Upcoming'}
+                            <span className="hidden md:inline">{event.event_type === 'achievement' ? '✓ Achievement' : '⭐ Upcoming'}</span>
+                            <span className="inline md:hidden">{event.event_type === 'achievement' ? '✓' : '⭐'}</span>
                           </span>
+                          <button
+                            onClick={() => handleEditJourney(event)}
+                            className="p-1 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded inline-flex"
+                            title="Edit event"
+                          >
+                            <Edit2 size={14} />
+                          </button>
                         </div>
                         <h4 className={`font-bold text-lg mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                           {event.title}
@@ -964,12 +976,6 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
                           {event.description}
                         </p>
                       </div>
-                      <button
-                        onClick={() => handleEditJourney(event)}
-                        className="ml-4 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
-                      >
-                        <Edit2 size={20} />
-                      </button>
                     </div>
                   )}
                 </div>

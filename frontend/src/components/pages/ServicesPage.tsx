@@ -266,14 +266,14 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           
           {/* Main Title */}
           <div className="text-center mb-16">
-            <h1 className="text-6xl md:text-8xl font-bold text-white mb-8 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white mb-8 leading-tight px-2 sm:px-4">
               Comprehensive
               <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent block">
                 Pet Care Services
               </span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-lg sm:text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto leading-relaxed px-2 sm:px-4">
               From luxury boarding and professional grooming to specialized veterinary care, we provide 
               comprehensive services designed to keep your furry family members happy, healthy, and loved.
             </p>

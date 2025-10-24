@@ -504,16 +504,16 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
                         />
                       </div>
                     </div>
-                    <div className="flex gap-2 justify-end">
+                    <div className="flex flex-col sm:flex-row gap-2 justify-end">
                       <button
                         onClick={handleSaveStat}
-                        className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700"
+                        className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center sm:justify-start"
                       >
                         <Save size={18} /> Save
                       </button>
                       <button
                         onClick={handleCancelEditStat}
-                        className={`px-4 py-2 rounded flex items-center gap-2 ${
+                        className={`px-4 py-2 rounded flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start ${
                           isDark
                             ? 'bg-gray-600 hover:bg-gray-500 text-white'
                             : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
@@ -609,9 +609,9 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
                     onCancel={handleCancelEditService}
                   />
                 ) : (
-                  <div className="flex gap-4">
+                  <div className="flex flex-col md:flex-row gap-4">
                     {service.image_url && (
-                      <div className="w-24 h-24 rounded overflow-hidden flex-shrink-0">
+                      <div className="w-full md:w-24 h-48 md:h-24 rounded overflow-hidden flex-shrink-0">
                         <img
                           src={service.image_url}
                           alt={service.title}
@@ -637,20 +637,20 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
                           <strong>Features:</strong> {service.features.map(f => f.feature_text).join(', ')}
                         </div>
                       )}
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEditService(service)}
-                        className="px-3 py-2 bg-blue-600 text-white rounded flex items-center gap-2 hover:bg-blue-700"
-                      >
-                        <Edit2 size={16} /> Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteService(service.id)}
-                        className="px-3 py-2 bg-red-600 text-white rounded flex items-center gap-2 hover:bg-red-700"
-                      >
-                        <Trash2 size={16} /> Delete
-                      </button>
+                      <div className="flex flex-col sm:flex-row gap-2 mt-3">
+                        <button
+                          onClick={() => handleEditService(service)}
+                          className="px-3 py-2 bg-blue-600 text-white rounded flex items-center justify-center gap-2 hover:bg-blue-700"
+                        >
+                          <Edit2 size={16} /> Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteService(service.id)}
+                          className="px-3 py-2 bg-red-600 text-white rounded flex items-center justify-center gap-2 hover:bg-red-700"
+                        >
+                          <Trash2 size={16} /> Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -694,7 +694,7 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
                     onCancel={handleCancelEditMembership}
                   />
                 ) : (
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="flex-grow">
                       <h3 className={`font-semibold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
                         {membership.title}
@@ -711,7 +711,7 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
                     </div>
                     <button
                       onClick={() => handleEditMembership(membership)}
-                      className="px-4 py-2 bg-blue-600 text-white rounded flex items-center gap-2 hover:bg-blue-700"
+                      className="px-4 py-2 bg-blue-600 text-white rounded flex items-center justify-center gap-2 hover:bg-blue-700 w-full md:w-auto"
                     >
                       <Edit2 size={18} /> Edit
                     </button>
@@ -907,16 +907,16 @@ function ServiceForm({
         </div>
       </div>
 
-      <div className="flex gap-2 justify-end">
+      <div className="flex flex-col sm:flex-row gap-2 justify-end">
         <button
           onClick={onSave}
-          className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700"
+          className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center sm:justify-start"
         >
           <Save size={18} /> Save
         </button>
         <button
           onClick={onCancel}
-          className={`px-4 py-2 rounded flex items-center gap-2 ${
+          className={`px-4 py-2 rounded flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start ${
             isDark
               ? 'bg-gray-600 hover:bg-gray-500 text-white'
               : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
@@ -1043,16 +1043,16 @@ function MembershipForm({
         </div>
       </div>
 
-      <div className="flex gap-2 justify-end">
+      <div className="flex flex-col sm:flex-row gap-2 justify-end">
         <button
           onClick={onSave}
-          className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700"
+          className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700 w-full sm:w-auto justify-center sm:justify-start"
         >
           <Save size={18} /> Save
         </button>
         <button
           onClick={onCancel}
-          className={`px-4 py-2 rounded flex items-center gap-2 ${
+          className={`px-4 py-2 rounded flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start ${
             isDark
               ? 'bg-gray-600 hover:bg-gray-500 text-white'
               : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
