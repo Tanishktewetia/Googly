@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { useToast } from '../contexts/ToastContext'
 import { Edit2, Save, X, Plus, Trash2, ChevronDown, ChevronUp, AlertCircle, Check, Upload } from 'lucide-react'
+import { uploadImageToSupabase, deleteImageFromSupabase } from '../../utils/supabaseUpload'
 
 interface Stat {
   id: number
@@ -212,37 +213,36 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
     }
   }
 
-  const uploadServiceImage = async (file: File): Promise<string> => {
-    const formData = new FormData()
-    formData.append('file', file)
-
-    const response = await fetch('http://localhost:5002/api/upload', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
-      },
-      body: formData,
-    })
-
-    const data = await response.json()
-    if (data.success) {
-      return data.url
-    } else {
-      throw new Error(data.message || 'Upload failed')
-    }
-  }
-
   const handleSaveService = async () => {
     if (!serviceForm.title || !serviceForm.subtitle || !serviceForm.price) {
       showError('Please fill in required fields')
       return
     }
 
+    // Check if image URL or file is provided
+    if (!serviceForm.image_url && !serviceImageFile) {
+      showError('Please provide either an image URL or upload an image')
+      return
+    }
+
     try {
       let imageUrl = serviceForm.image_url
 
+      // If a file was uploaded, upload to Supabase
       if (serviceImageFile) {
-        imageUrl = await uploadServiceImage(serviceImageFile)
+        // Delete old image if it exists and is from Supabase
+        const oldImageUrl = services.find(s => s.id === editingServiceId)?.image_url
+        if (oldImageUrl && oldImageUrl.includes('supabase.co')) {
+          try {
+            await deleteImageFromSupabase(oldImageUrl)
+          } catch (err) {
+            console.warn('Could not delete old image:', err)
+          }
+        }
+
+        // Upload new image to Supabase
+        const uploadResult = await uploadImageToSupabase(serviceImageFile, 'landing-page-services')
+        imageUrl = uploadResult.publicUrl
       }
 
       const payload = {
@@ -283,7 +283,7 @@ export default function HomePageManager({ page }: HomePageManagerProps) {
       }
     } catch (err) {
       console.error('Error saving service:', err)
-      showError('Error saving service')
+      showError(`Error saving service: ${err instanceof Error ? err.message : 'Unknown error'}`)
     }
   }
 
@@ -836,10 +836,27 @@ function ServiceForm({
 
       <div>
         <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-          Service Image
+          Service Image URL (Unsplash or External Link)
+        </label>
+        <input
+          type="url"
+          value={service.image_url || ''}
+          placeholder="https://images.unsplash.com/... or any image URL"
+          onChange={(e) => {
+            setService({ ...service, image_url: e.target.value })
+          }}
+          className={`w-full px-3 py-2 rounded border mb-3 ${
+            isDark
+              ? 'bg-gray-600 border-gray-500 text-white'
+              : 'bg-white border-gray-300 text-gray-900'
+          }`}
+        />
+
+        <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
+          Or Upload Image to Supabase Storage (services-photos bucket)
         </label>
         {imagePreview && (
-          <div className="mb-2 w-32 h-32 rounded overflow-hidden">
+          <div className="mb-2 w-32 h-32 rounded overflow-hidden border-2 border-green-500">
             <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
           </div>
         )}
@@ -853,6 +870,9 @@ function ServiceForm({
               : 'text-gray-500 file:bg-gray-200 file:text-gray-700'
           }`}
         />
+        <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+          📤 Upload a new file to replace the image in Supabase, or paste an image URL above
+        </p>
       </div>
 
       <div>

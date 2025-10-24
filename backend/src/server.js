@@ -18,6 +18,7 @@ import aboutRoutes from './routes/about.js';
 import contactRoutes from './routes/contact.js';
 import adminLoginHistoryRoutes from './routes/admin-login-history.js';
 import homePageRoutes from './routes/home-page.js';
+import uploadRoutes from './routes/upload.js';
 
 // Load environment variables from parent directory
 dotenv.config({ path: '../.env' });
@@ -37,9 +38,12 @@ const port = process.env.PORT || 5000;
 // Middleware
 app.use(cors({
   origin: ['http://localhost:3000', 'http://localhost:5174', 'http://localhost:5175'],
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -348,6 +352,7 @@ app.use('/api/about', aboutRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/admin/login-history', adminLoginHistoryRoutes);
 app.use('/api/home-page', homePageRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
