@@ -19,6 +19,8 @@ import contactRoutes from './routes/contact.js';
 import adminLoginHistoryRoutes from './routes/admin-login-history.js';
 import homePageRoutes from './routes/home-page.js';
 import servicesPageRoutes from './routes/services-page.js';
+import galleryRoutes from './routes/gallery.js';
+import galleryStatsRoutes from './routes/gallery-stats.js';
 import uploadRoutes from './routes/upload.js';
 
 // Load environment variables from parent directory
@@ -354,6 +356,8 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/admin/login-history', adminLoginHistoryRoutes);
 app.use('/api/home-page', homePageRoutes);
 app.use('/api/services-page', servicesPageRoutes);
+app.use('/api/gallery', galleryRoutes);
+app.use('/api/gallery/stats', galleryStatsRoutes);
 app.use('/api/upload', uploadRoutes);
 
 // Error handling middleware

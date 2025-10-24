@@ -4,7 +4,6 @@ import Sidebar from './components/Sidebar'
 import TopNavbar from './components/TopNavbar'
 import DashboardCards from './components/DashboardCards'
 import Charts from './components/Charts'
-import Placeholder from './components/Placeholder'
 import NotFound from './components/NotFound'
 import { ContactSubmissionsPage } from './pages/ContactSubmissionsPage'
 import DealsManager from './pages/DealsManager'
@@ -16,6 +15,7 @@ import AboutUsManager from './pages/AboutUsManager'
 import ContactUsManager from './pages/ContactUsManager'
 import HomePageManager from './pages/HomePageManager'
 import ServicesPageManager from './pages/ServicesPageManager'
+import GalleryPageManager from './pages/GalleryPageManager'
 import { useTheme } from './contexts/ThemeContext'
 
 export default function AdminPanel() {
@@ -61,14 +61,6 @@ export default function AdminPanel() {
           <DashboardCards stats={stats} />
           <Charts key={resetKey} />
         </div>
-      </div>
-    </main>
-  )
-
-  const PageView = ({ title }: { title: string }) => (
-    <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
-      <div className={`ml-0 md:ml-72 px-4 md:px-8 min-h-screen`}>
-        <Placeholder title={title} />
       </div>
     </main>
   )
@@ -176,7 +168,13 @@ export default function AdminPanel() {
             isMobileMenuOpen={isMobileMenuOpen}
           />
           <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-          <PageView title="Gallery page" />
+          <main className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${isDark ? 'bg-dark-bg' : 'bg-gray-50'}`}>
+            <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
+              <div className="max-w-7xl">
+                <GalleryPageManager />
+              </div>
+            </div>
+          </main>
         </div>
       } />
       <Route path="/about" element={

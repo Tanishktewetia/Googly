@@ -100,7 +100,8 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
 
   const handleBookNow = () => {
     setIsOpen(false);
-    onNavigate("contact");
+    // Navigate to contact page and scroll to the contact form (same as Schedule Your Visit)
+    onNavigate({ page: "contact", section: "contact-forms" });
   };
 
   if (loading || !deal) {

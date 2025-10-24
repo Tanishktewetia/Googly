@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { Menu, X, Heart, Phone } from "lucide-react";
 import { Button } from "./ui/button";
 import { PageType } from "./Router";
+import type { NavigationTarget } from "./Router";
 // @ts-ignore
 import logoImg from "../assets/logo.png";
 
 interface HeaderProps {
   currentPage: PageType;
-  onNavigate: (page: PageType) => void;
+  onNavigate: (page: PageType | NavigationTarget) => void;
 }
 
 interface Banner {
@@ -88,6 +89,15 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     setIsMenuOpen(false);
   };
 
+  const handleBookNow = () => {
+    // Navigate to contact page and scroll to the contact form section (same behavior as "Schedule Your Visit")
+    onNavigate({
+      page: "contact",
+      section: "contact-forms"
+    });
+    setIsMenuOpen(false);
+  };
+
   const navItems = [
     { id: "home", label: "Home" },
     { id: "services", label: "Services" },
@@ -163,7 +173,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
               </a>
             )}
             <Button
-              onClick={() => handleNavigate("contact")}
+              onClick={() => handleBookNow()}
               className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-xl shadow-lg"
             >
               Book Now
@@ -202,7 +212,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                   <span>{phoneNumber}</span>
                 </a>
                 <Button
-                  onClick={() => handleNavigate("contact")}
+                  onClick={() => handleBookNow()}
                   className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white rounded-xl"
                 >
                   Book Now

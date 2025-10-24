@@ -129,7 +129,7 @@ export function Contact() {
 
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Contact Info */}
-          <div className="lg:col-span-1">
+          <div data-section="contact-phone" className="lg:col-span-1">
             <h3 className="text-xl font-semibold text-gray-900 mb-8">Get in Touch</h3>
             
             <div className="space-y-6 mb-8">

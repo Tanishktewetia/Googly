@@ -1146,7 +1146,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
         } : null}
         onBookNow={() => {
           setIsDialogOpen(false);
-          onNavigate("contact");
+          onNavigate({ page: "contact", section: "contact-forms" } as any);
         }}
         isMobile={isMobile}
       />

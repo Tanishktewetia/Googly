@@ -476,7 +476,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
         service={selectedService}
-        onBookNow={() => onNavigate("contact")}
+        onBookNow={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
         isMobile={isMobile}
       />
     </div>

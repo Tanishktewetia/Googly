@@ -13,7 +13,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 
 export type PageType = "home" | "services" | "gallery" | "about" | "contact" | "testimonials" | "privacy" | "terms" | "admin-login" | "admin-dashboard" | "notfound";
 
-interface NavigationTarget {
+export interface NavigationTarget {
   page: PageType;
   section?: string;
 }

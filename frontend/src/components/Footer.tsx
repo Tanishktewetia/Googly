@@ -299,7 +299,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 Terms of Service
               </button>
               <button 
-                onClick={() => onNavigate("contact")}
+                onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
                 className="hover:text-foreground transition-colors"
               >
                 Contact
