@@ -1,33 +1,40 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { sendEmail } from './utils/mailer.js';
-import { saveContactSubmission, cleanupExpiredSubmissions } from './utils/contact-db.js';
-import { verifyAdmin, setActiveSession, clearActiveSession } from './middleware/auth.js';
-import { initializeContactTables } from './utils/init-contact-tables.js';
-import { initializeHomePageTables } from './utils/init-home-page-tables.js';
-import { recordAdminLogin, recordAdminLogout } from './utils/admin-login-db.js';
-import dealsRouter from './routes/deals.js';
-import bannersRouter from './routes/banners.js';
-import navbarsRouter from './routes/navbars.js';
-import whatsappsRouter from './routes/whatsapps.js';
-import footersRouter from './routes/footers.js';
-import aboutRoutes from './routes/about.js';
-import contactRoutes from './routes/contact.js';
-import adminLoginHistoryRoutes from './routes/admin-login-history.js';
-import homePageRoutes from './routes/home-page.js';
-import servicesPageRoutes from './routes/services-page.js';
-import galleryRoutes from './routes/gallery.js';
-import galleryStatsRoutes from './routes/gallery-stats.js';
-import uploadRoutes from './routes/upload.js';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { sendEmail } from "./utils/mailer.js";
+import {
+  saveContactSubmission,
+  cleanupExpiredSubmissions,
+} from "./utils/contact-db.js";
+import {
+  verifyAdmin,
+  setActiveSession,
+  clearActiveSession,
+} from "./middleware/auth.js";
+import { initializeContactTables } from "./utils/init-contact-tables.js";
+import { initializeHomePageTables } from "./utils/init-home-page-tables.js";
+import { recordAdminLogin, recordAdminLogout } from "./utils/admin-login-db.js";
+import dealsRouter from "./routes/deals.js";
+import bannersRouter from "./routes/banners.js";
+import navbarsRouter from "./routes/navbars.js";
+import whatsappsRouter from "./routes/whatsapps.js";
+import footersRouter from "./routes/footers.js";
+import aboutRoutes from "./routes/about.js";
+import contactRoutes from "./routes/contact.js";
+import adminLoginHistoryRoutes from "./routes/admin-login-history.js";
+import homePageRoutes from "./routes/home-page.js";
+import servicesPageRoutes from "./routes/services-page.js";
+import galleryRoutes from "./routes/gallery.js";
+import galleryStatsRoutes from "./routes/gallery-stats.js";
+import uploadRoutes from "./routes/upload.js";
 
 // Load environment variables from parent directory
-dotenv.config({ path: '../.env' });
+dotenv.config({ path: "../.env" });
 
 // Ensure required environment variables are set
-const requiredEnvVars = ['SUPABASE_JWT_SECRET', 'ADMIN_PASS'];
+const requiredEnvVars = ["SUPABASE_JWT_SECRET", "ADMIN_PASS"];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
     console.error(`Missing required environment variable: ${envVar}`);
@@ -36,49 +43,57 @@ for (const envVar of requiredEnvVars) {
 }
 
 const app = express();
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 5002;
 
 // Middleware
-app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5174', 'http://localhost:5175'],
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:5174",
+      "http://localhost:5175",
+      "http://localhost:5173", // Add Vite default port
+      "http://localhost:5002", // Backend port for testing
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // Admin Routes
-app.post('/api/admin/login', async (req, res) => {
+app.post("/api/admin/login", async (req, res) => {
   try {
     const { password } = req.body;
 
     if (!password) {
-      return res.status(400).json({ message: 'Password is required' });
+      return res.status(400).json({ message: "Password is required" });
     }
 
     // Get stored hash from env
     const storedHash = process.env.ADMIN_PASS;
-    
+
     // Compare submitted password with stored hash
     const isMatch = await bcrypt.compare(password, storedHash);
-    
+
     if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid password' });
+      return res.status(401).json({ message: "Invalid password" });
     }
 
     // Generate JWT token using Supabase secret (expires in 2 hours)
     const token = jwt.sign(
-      { 
-        role: 'admin',
+      {
+        role: "admin",
         admin: true,
         iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor(Date.now() / 1000) + (2 * 60 * 60)
+        exp: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
       },
       process.env.SUPABASE_JWT_SECRET
     );
@@ -89,80 +104,81 @@ app.post('/api/admin/login', async (req, res) => {
     // Record login to database
     try {
       await recordAdminLogin({
-        adminId: 'admin',
+        adminId: "admin",
         sessionToken: token,
-        ipAddress: req.ip || 'Unknown',
-        userAgent: req.get('user-agent') || 'Unknown',
+        ipAddress: req.ip || "Unknown",
+        userAgent: req.get("user-agent") || "Unknown",
       });
     } catch (loginHistoryError) {
-      console.error('Error recording login history:', loginHistoryError);
+      console.error("Error recording login history:", loginHistoryError);
       // Don't fail the login if history recording fails
     }
 
     res.json({ token });
   } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error' });
+    console.error("Login error:", error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 
-app.post('/api/admin/logout', verifyAdmin, async (req, res) => {
+app.post("/api/admin/logout", verifyAdmin, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
+    const token = req.headers.authorization?.split(" ")[1];
+
     // Record logout to database
     try {
       if (token) {
         await recordAdminLogout(token);
       }
     } catch (logoutHistoryError) {
-      console.error('Error recording logout history:', logoutHistoryError);
+      console.error("Error recording logout history:", logoutHistoryError);
       // Don't fail the logout if history recording fails
     }
-    
+
     clearActiveSession();
-    res.json({ message: 'Logged out successfully' });
+    res.json({ message: "Logged out successfully" });
   } catch (error) {
-    console.error('Logout error:', error);
-    res.status(500).json({ message: 'Error during logout' });
+    console.error("Logout error:", error);
+    res.status(500).json({ message: "Error during logout" });
   }
 });
 
 // Verify token endpoint
-app.get('/api/admin/verify', verifyAdmin, (req, res) => {
-  res.json({ 
-    message: 'Token is valid',
-    authenticated: true
+app.get("/api/admin/verify", verifyAdmin, (req, res) => {
+  res.json({
+    message: "Token is valid",
+    authenticated: true,
   });
 });
 
 // Protected test route
-app.get('/api/admin/test', verifyAdmin, (req, res) => {
-  res.json({ message: 'You have access to protected admin route' });
+app.get("/api/admin/test", verifyAdmin, (req, res) => {
+  res.json({ message: "You have access to protected admin route" });
 });
 
 // Contact form submission endpoint
-app.post('/api/contact', async (req, res) => {
+app.post("/api/contact", async (req, res) => {
   try {
-    console.log('Received contact form submission:', req.body);
+    console.log("Received contact form submission:", req.body);
     const { name, email, subject, message } = req.body;
 
     // Validate required fields (dogName/phone/service are optional)
     if (!name || !email || !subject || !message) {
-      console.log('Missing required fields');
+      console.log("Missing required fields");
       return res.status(400).json({
         success: false,
-        message: 'Please provide all required fields: name, email, subject, message',
+        message:
+          "Please provide all required fields: name, email, subject, message",
       });
     }
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      console.log('Invalid email format:', email);
+      console.log("Invalid email format:", email);
       return res.status(400).json({
         success: false,
-        message: 'Please provide a valid email address',
+        message: "Please provide a valid email address",
       });
     }
 
@@ -171,202 +187,210 @@ app.post('/api/contact', async (req, res) => {
     const errors = [];
 
     // Send email
-    console.log('Attempting to send email...');
+    console.log("Attempting to send email...");
     try {
       // forward entire body so mailer can use optional fields
       emailResult = await sendEmail(req.body);
-      console.log('Email sent successfully:', emailResult);
+      console.log("Email sent successfully:", emailResult);
     } catch (emailError) {
-      console.error('Error sending email:', emailError);
-      errors.push('Failed to send email: ' + (emailError.message || emailError));
+      console.error("Error sending email:", emailError);
+      errors.push(
+        "Failed to send email: " + (emailError.message || emailError)
+      );
     }
 
     // Save to database
-    console.log('Attempting to save to database...');
+    console.log("Attempting to save to database...");
     try {
       dbResult = await saveContactSubmission(req.body);
-      console.log('Saved to database successfully:', dbResult);
+      console.log("Saved to database successfully:", dbResult);
     } catch (dbError) {
-      console.error('Error saving to database:', dbError);
-      errors.push('Failed to save to database: ' + (dbError.message || dbError));
+      console.error("Error saving to database:", dbError);
+      errors.push(
+        "Failed to save to database: " + (dbError.message || dbError)
+      );
     }
 
     // Return response based on what succeeded
     if (emailResult && dbResult) {
       res.json({
         success: true,
-        message: 'Email sent and submission saved successfully.',
+        message: "Email sent and submission saved successfully.",
         emailId: emailResult.messageId,
-        submissionId: dbResult.id
+        submissionId: dbResult.id,
       });
     } else if (emailResult) {
       res.status(207).json({
         success: true,
-        message: 'Email sent but failed to save to database.',
+        message: "Email sent but failed to save to database.",
         emailId: emailResult.messageId,
-        warning: errors
+        warning: errors,
       });
     } else if (dbResult) {
       res.status(207).json({
         success: true,
-        message: 'Submission saved but failed to send email.',
+        message: "Submission saved but failed to send email.",
         submissionId: dbResult.id,
-        warning: errors
+        warning: errors,
       });
     } else {
       res.status(500).json({
         success: false,
-        message: 'Failed to process contact form.',
-        errors: errors
+        message: "Failed to process contact form.",
+        errors: errors,
       });
     }
   } catch (error) {
-    console.error('General error:', error);
+    console.error("General error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message || error
+      message: "Internal server error",
+      error: error.message || error,
     });
   }
 });
 
 // Admin: Get all contact submissions
-app.get('/api/admin/contact-submissions', verifyAdmin, async (req, res) => {
+app.get("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
   try {
-    const { getContactSubmissions } = await import('./utils/contact-db.js');
+    const { getContactSubmissions } = await import("./utils/contact-db.js");
     const submissions = await getContactSubmissions();
     res.json({
       success: true,
       data: submissions,
-      count: submissions.length
+      count: submissions.length,
     });
   } catch (error) {
-    console.error('Error fetching submissions:', error);
+    console.error("Error fetching submissions:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch submissions',
-      error: error.message
+      message: "Failed to fetch submissions",
+      error: error.message,
     });
   }
 });
 
 // Admin: Update submission status
-app.put('/api/admin/contact-submissions/:id', verifyAdmin, async (req, res) => {
+app.put("/api/admin/contact-submissions/:id", verifyAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
 
-    if (!['new', 'read', 'replied'].includes(status)) {
+    if (!["new", "read", "replied"].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid status. Must be: new, read, or replied'
+        message: "Invalid status. Must be: new, read, or replied",
       });
     }
 
-    const { updateSubmissionStatus } = await import('./utils/contact-db.js');
+    const { updateSubmissionStatus } = await import("./utils/contact-db.js");
     const updated = await updateSubmissionStatus(parseInt(id), status);
-    
+
     res.json({
       success: true,
-      message: 'Status updated successfully',
-      data: updated
+      message: "Status updated successfully",
+      data: updated,
     });
   } catch (error) {
-    console.error('Error updating submission:', error);
+    console.error("Error updating submission:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to update submission',
-      error: error.message
+      message: "Failed to update submission",
+      error: error.message,
     });
   }
 });
 
 // Admin: Delete a submission
-app.delete('/api/admin/contact-submissions/:id', verifyAdmin, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { deleteSubmission } = await import('./utils/contact-db.js');
-    
-    await deleteSubmission(parseInt(id));
-    
-    res.json({
-      success: true,
-      message: 'Submission deleted successfully'
-    });
-  } catch (error) {
-    console.error('Error deleting submission:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to delete submission',
-      error: error.message
-    });
+app.delete(
+  "/api/admin/contact-submissions/:id",
+  verifyAdmin,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { deleteSubmission } = await import("./utils/contact-db.js");
+
+      await deleteSubmission(parseInt(id));
+
+      res.json({
+        success: true,
+        message: "Submission deleted successfully",
+      });
+    } catch (error) {
+      console.error("Error deleting submission:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to delete submission",
+        error: error.message,
+      });
+    }
   }
-});
+);
 
 // Admin: Delete all submissions
-app.delete('/api/admin/contact-submissions', verifyAdmin, async (req, res) => {
+app.delete("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
   try {
-    const { deleteAllSubmissions } = await import('./utils/contact-db.js');
+    const { deleteAllSubmissions } = await import("./utils/contact-db.js");
     const deletedCount = await deleteAllSubmissions();
-    
+
     res.json({
       success: true,
-      message: 'All submissions deleted successfully',
-      deletedCount
+      message: "All submissions deleted successfully",
+      deletedCount,
     });
   } catch (error) {
-    console.error('Error deleting all submissions:', error);
+    console.error("Error deleting all submissions:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to delete submissions',
-      error: error.message
+      message: "Failed to delete submissions",
+      error: error.message,
     });
   }
 });
 
 // Admin: Cleanup expired submissions
-app.post('/api/admin/cleanup-submissions', verifyAdmin, async (req, res) => {
+app.post("/api/admin/cleanup-submissions", verifyAdmin, async (req, res) => {
   try {
-    const { cleanupExpiredSubmissions } = await import('./utils/contact-db.js');
+    const { cleanupExpiredSubmissions } = await import("./utils/contact-db.js");
     const deletedCount = await cleanupExpiredSubmissions();
-    
+
     res.json({
       success: true,
       message: `Deleted ${deletedCount} expired submissions`,
-      deletedCount
+      deletedCount,
     });
   } catch (error) {
-    console.error('Error cleaning up submissions:', error);
+    console.error("Error cleaning up submissions:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to cleanup submissions',
-      error: error.message
+      message: "Failed to cleanup submissions",
+      error: error.message,
     });
   }
 });
 
 // Routes
-app.use('/api/deals', dealsRouter);
-app.use('/api/banners', bannersRouter);
-app.use('/api/navbars', navbarsRouter);
-app.use('/api/whatsapps', whatsappsRouter);
-app.use('/api/footer', footersRouter);
-app.use('/api/about', aboutRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/admin/login-history', adminLoginHistoryRoutes);
-app.use('/api/home-page', homePageRoutes);
-app.use('/api/services-page', servicesPageRoutes);
-app.use('/api/gallery', galleryRoutes);
-app.use('/api/gallery/stats', galleryStatsRoutes);
-app.use('/api/upload', uploadRoutes);
+app.use("/api/deals", dealsRouter);
+app.use("/api/banners", bannersRouter);
+app.use("/api/navbars", navbarsRouter);
+app.use("/api/whatsapps", whatsappsRouter);
+app.use("/api/footer", footersRouter);
+app.use("/api/about", aboutRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/admin/login-history", adminLoginHistoryRoutes);
+app.use("/api/home-page", homePageRoutes);
+app.use("/api/services-page", servicesPageRoutes);
+app.use("/api/gallery", galleryRoutes);
+app.use("/api/gallery/stats", galleryStatsRoutes);
+app.use("/api/upload", uploadRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({
     success: false,
-    message: 'Internal server error',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+    message: "Internal server error",
+    error: process.env.NODE_ENV === "development" ? err.message : undefined,
   });
 });
 
@@ -374,23 +398,23 @@ app.use((err, req, res, next) => {
 app.listen(port, async () => {
   console.log(`Server running on port ${port}`);
   try {
-    const { verifyConnection } = await import('./utils/mailer.js');
+    const { verifyConnection } = await import("./utils/mailer.js");
     await verifyConnection();
   } catch (error) {
-    console.error('Failed to verify email connection:', error);
+    console.error("Failed to verify email connection:", error);
   }
-  
+
   // Initialize contact page tables on startup
   try {
     await initializeContactTables();
   } catch (error) {
-    console.error('Failed to initialize contact tables:', error);
+    console.error("Failed to initialize contact tables:", error);
   }
 
   // Initialize home page tables on startup
   try {
     await initializeHomePageTables();
   } catch (error) {
-    console.error('Failed to initialize home page tables:', error);
+    console.error("Failed to initialize home page tables:", error);
   }
 });
