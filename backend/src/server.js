@@ -29,6 +29,7 @@ import servicesPageRoutes from "./routes/services-page.js";
 import galleryRoutes from "./routes/gallery.js";
 import galleryStatsRoutes from "./routes/gallery-stats.js";
 import uploadRoutes from "./routes/upload.js";
+import analyticsRouter from "./routes/analytics.js";
 
 // Load environment variables from parent directory
 dotenv.config({ path: "../.env" });
@@ -67,6 +68,9 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
+
+// Analytics routes
+app.use("/api/analytics", analyticsRouter);
 
 // Admin Routes
 app.post("/api/admin/login", async (req, res) => {
@@ -151,10 +155,6 @@ app.get("/api/admin/verify", verifyAdmin, (req, res) => {
   });
 });
 
-// Protected test route
-app.get("/api/admin/test", verifyAdmin, (req, res) => {
-  res.json({ message: "You have access to protected admin route" });
-});
 
 // Contact form submission endpoint
 app.post("/api/contact", async (req, res) => {
