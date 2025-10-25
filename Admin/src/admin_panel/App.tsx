@@ -9,9 +9,11 @@ import { ToastProvider } from './contexts/ToastContext'
 // Protected Route Component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth()
+  console.log('🔐 ProtectedRoute check:', isAuthenticated)
 
   if (isAuthenticated === null) {
     // Loading state
+    console.log('⏳ Auth still loading...')
     return (
       <div className="min-h-screen w-screen flex items-center justify-center bg-gray-100">
         <div className="text-center">
@@ -23,9 +25,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!isAuthenticated) {
+    console.log('❌ Not authenticated, redirecting to login')
     return <Navigate to="/login" replace />
   }
 
+  console.log('✅ Authenticated, showing admin panel')
   return (
     <>
       {children}

@@ -19,19 +19,24 @@ function StatCard({ title, value, gradient }: StatCardProps) {
 export default function DashboardCards({
   stats,
 }: {
-  stats: { totalVisits: number; currentHour: number; today: number };
+  stats: {
+    totalVisits: number;
+    currentHour: number;
+    today: number;
+    last7Days: number;
+  };
 }) {
   const { isDark } = useTheme();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatCard
         title="Total Visits"
         value={stats?.totalVisits || 0}
         gradient="bg-gradient-to-br from-purple-700 to-indigo-500"
       />
       <StatCard
-        title="Active Sessions"
+        title="Current Hour"
         value={stats?.currentHour || 0}
         gradient="bg-gradient-to-br from-green-600 to-cyan-400"
       />
@@ -39,6 +44,11 @@ export default function DashboardCards({
         title="Today"
         value={stats?.today || 0}
         gradient="bg-gradient-to-br from-orange-500 to-red-500"
+      />
+      <StatCard
+        title="Last 7 Days"
+        value={stats?.last7Days || 0}
+        gradient="bg-gradient-to-br from-blue-600 to-blue-400"
       />
     </div>
   );

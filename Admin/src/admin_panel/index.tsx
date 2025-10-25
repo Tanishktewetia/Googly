@@ -4,7 +4,12 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './styles.css'
 
+console.log('🚀 Admin app starting...')
+console.log('Root element:', document.getElementById('root'))
+
 const root = createRoot(document.getElementById('root') as HTMLElement)
+console.log('✅ Root created')
+
 root.render(
   <React.StrictMode>
     <BrowserRouter>
@@ -12,3 +17,4 @@ root.render(
     </BrowserRouter>
   </React.StrictMode>
 )
+console.log('✅ App rendered')

@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import TopNavbar from "./components/TopNavbar";
 import NotFound from "./components/NotFound";
+import Dashboard from "./pages/Dashboard";
 import { ContactSubmissionsPage } from "./pages/ContactSubmissionsPage";
 import DealsManager from "./pages/DealsManager";
 import BannerManager from "./pages/BannerManager";
@@ -40,19 +41,7 @@ export default function AdminPanel() {
               isOpen={isMobileMenuOpen}
               onClose={() => setIsMobileMenuOpen(false)}
             />
-            <main
-              className={`pt-20 pb-8 transition-colors overflow-x-hidden w-full ${
-                isDark ? "bg-dark-bg" : "bg-gray-50"
-              }`}
-            >
-              <div className={`ml-0 md:ml-72 px-4 md:px-8`}>
-                <div className="max-w-7xl">
-                  <p className={isDark ? "text-gray-400" : "text-gray-600"}>
-                    Welcome to Admin Dashboard
-                  </p>
-                </div>
-              </div>
-            </main>
+            <Dashboard />
           </div>
         }
       />
