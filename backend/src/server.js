@@ -3,7 +3,12 @@ import cors from "cors";
 import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { sendEmail } from "./utils/mailer.js";
+import { sendEmail, sendOTPEmail } from "./utils/mailer.js";
+import {
+  generateAndStoreOTP,
+  validateOTP,
+  hasValidOTP,
+} from "./utils/otp-manager.js";
 import {
   saveContactSubmission,
   cleanupExpiredSubmissions,
@@ -73,25 +78,98 @@ app.get("/api/health", (req, res) => {
 app.use("/api/analytics", analyticsRouter);
 
 // Admin Routes
+
+// Send OTP for admin login
+app.post("/api/admin/send-otp", async (req, res) => {
+  try {
+    const identifier = "admin"; // Fixed identifier for admin
+
+    // Generate and store OTP
+    const { otp } = generateAndStoreOTP(identifier);
+
+    // Send OTP via email
+    const adminEmail = process.env.EMAIL_USER;
+
+    if (!adminEmail) {
+      console.error("EMAIL_USER not configured");
+      return res.status(500).json({ message: "Email service not configured" });
+    }
+
+    const mailOptions = {
+      from: {
+        name: "GooglyPet Admin",
+        address: process.env.EMAIL_USER,
+      },
+      to: adminEmail,
+      subject: "Admin Login OTP",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h1 style="color: #4F46E5; margin-bottom: 20px;">Admin Login OTP</h1>
+          <div style="background: #F3F4F6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <p style="font-size: 24px; font-weight: bold; color: #1F2937; text-align: center; letter-spacing: 8px;">
+              ${otp}
+            </p>
+          </div>
+          <p style="color: #6B7280; font-size: 14px;">
+            This OTP is valid for 5 minutes. If you didn't request this OTP, please ignore this email.
+          </p>
+          <p style="color: #6B7280; font-size: 12px; margin-top: 20px;">
+            Time: ${new Date().toLocaleString()}
+          </p>
+        </div>
+      `,
+      text: `Your admin login OTP is: ${otp}\n\nThis OTP is valid for 5 minutes.\n\nIf you didn't request this OTP, please ignore this email.`,
+    };
+
+    // Send OTP email
+    await sendOTPEmail(mailOptions);
+
+    console.log(`OTP sent to admin email: ${adminEmail}`);
+
+    res.json({
+      success: true,
+      message: "OTP sent successfully",
+      expiresIn: 300, // 5 minutes in seconds
+    });
+  } catch (error) {
+    console.error("Error sending OTP:", error);
+    res.status(500).json({ message: "Failed to send OTP" });
+  }
+});
+
+// Admin login with password and OTP verification
 app.post("/api/admin/login", async (req, res) => {
   try {
-    const { password } = req.body;
+    const { password, otp } = req.body;
 
+    // Validate input
     if (!password) {
       return res.status(400).json({ message: "Password is required" });
     }
 
-    // Get stored hash from env
+    if (!otp) {
+      return res.status(400).json({ message: "OTP is required" });
+    }
+
+    // Verify password
     const storedHash = process.env.ADMIN_PASS;
+    const isPasswordMatch = await bcrypt.compare(password, storedHash);
 
-    // Compare submitted password with stored hash
-    const isMatch = await bcrypt.compare(password, storedHash);
-
-    if (!isMatch) {
+    if (!isPasswordMatch) {
       return res.status(401).json({ message: "Invalid password" });
     }
 
-    // Generate JWT token using Supabase secret (expires in 2 hours)
+    // Verify OTP
+    const otpResult = validateOTP("admin", otp);
+
+    if (!otpResult.valid) {
+      return res.status(401).json({
+        message: otpResult.error,
+        attemptsRemaining: otpResult.attemptsRemaining,
+      });
+    }
+
+    // Both password and OTP are valid, generate JWT token
     const token = jwt.sign(
       {
         role: "admin",
@@ -125,6 +203,30 @@ app.post("/api/admin/login", async (req, res) => {
   }
 });
 
+// Get OTP status (for checking if OTP has been sent)
+app.get("/api/admin/otp-status", async (req, res) => {
+  try {
+    const hasOTP = hasValidOTP("admin");
+
+    if (hasOTP) {
+      const { getOTPRemainingTime } = await import("./utils/otp-manager.js");
+      const remainingTime = getOTPRemainingTime("admin");
+      res.json({
+        hasOTP: true,
+        remainingTime,
+      });
+    } else {
+      res.json({
+        hasOTP: false,
+        remainingTime: 0,
+      });
+    }
+  } catch (error) {
+    console.error("Error checking OTP status:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 app.post("/api/admin/logout", verifyAdmin, async (req, res) => {
   try {
     const token = req.headers.authorization?.split(" ")[1];
@@ -154,7 +256,6 @@ app.get("/api/admin/verify", verifyAdmin, (req, res) => {
     authenticated: true,
   });
 });
-
 
 // Contact form submission endpoint
 app.post("/api/contact", async (req, res) => {
