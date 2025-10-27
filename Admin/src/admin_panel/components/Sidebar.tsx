@@ -163,11 +163,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
           {/* Footer Section */}
           <div className={`border-t ${isDark ? 'border-gray-800' : 'border-gray-200'} pt-2 space-y-2 text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-            {/* Last Login */}
+
+            {/* Current Login Time */}
             <div>
-              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Last login:</p>
+              <p className={`font-semibold text-xs ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Logged in at:</p>
               <p className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
-                {formatTime(sessionInfo?.last_login_time || null)}
+                {formatTime(sessionInfo?.current_login_time || null)}
               </p>
             </div>
 
