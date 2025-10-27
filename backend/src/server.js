@@ -169,13 +169,13 @@ app.post("/api/admin/login", async (req, res) => {
       });
     }
 
-    // Both password and OTP are valid, generate JWT token
+    // Both password and OTP are valid, generate JWT token (expires in 30 minutes)
     const token = jwt.sign(
       {
         role: "admin",
         admin: true,
         iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
+        exp: Math.floor(Date.now() / 1000) + 30 * 60, // 30 minutes
       },
       process.env.SUPABASE_JWT_SECRET
     );
