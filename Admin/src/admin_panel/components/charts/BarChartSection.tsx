@@ -2,12 +2,14 @@ import React, { useState, useRef, useEffect } from "react";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from "chart.js";
 import { Bar } from "react-chartjs-2";
 import { useTheme } from "../../contexts/ThemeContext";
-import { BarChartDataPoint } from "../../utils/mockData";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 interface BarChartSectionProps {
-  data: BarChartDataPoint[];
+  data: {
+    label: string;
+    value: number;
+  }[];
   onPeriodChange?: (period: "7days" | "30days") => void;
   currentPeriod?: "7days" | "30days";
 }
@@ -23,13 +25,22 @@ export default function BarChartSection({
   const [timePeriod, setTimePeriod] = useState<TimePeriod>(currentPeriod);
   const chartRef = useRef<any>(null);
 
+  // Destroy chart instance on unmount
+  useEffect(() => {
+    return () => {
+      if (chartRef.current && chartRef.current.chart) {
+        chartRef.current.chart.destroy();
+      }
+    };
+  }, [chartRef, data, timePeriod]);
+
   // Update local state when currentPeriod prop changes
   useEffect(() => {
     setTimePeriod(currentPeriod);
   }, [currentPeriod]);
 
   // Filter data based on selected time period
-  const getFilteredData = (period: TimePeriod): BarChartDataPoint[] => {
+  const getFilteredData = (period: TimePeriod): { label: string; value: number }[] => {
     const periodDays = period === "7days" ? 7 : 30;
     return data.slice(Math.max(0, data.length - periodDays));
   };
@@ -44,11 +55,11 @@ export default function BarChartSection({
   const filteredData = getFilteredData(timePeriod);
 
   const chartData = {
-    labels: filteredData.map((item) => item.date),
+    labels: filteredData.map((item) => item.label),
     datasets: [
       {
         label: "Views",
-        data: filteredData.map((item) => item.views),
+        data: filteredData.map((item) => item.value),
         backgroundColor: "rgba(99, 102, 241, 0.8)",
         borderColor: "rgba(99, 102, 241, 1)",
         borderWidth: 1,
@@ -144,7 +155,12 @@ export default function BarChartSection({
         </div>
       </div>
       <div style={{ position: "relative", height: "300px" }}>
-        <Bar ref={chartRef} data={chartData} options={options} />
+        <Bar
+          key={data.map(d => d.label + d.value).join("-") + '-' + timePeriod}
+          ref={chartRef}
+          data={chartData}
+          options={options}
+        />
       </div>
     </div>
   );

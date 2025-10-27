@@ -1,10 +1,12 @@
 import React, { useState, useMemo } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { HourlyDataPoint } from "../../utils/mockData";
 import { TrendingUp, ArrowUp, ArrowDown } from "lucide-react";
 
 interface LineChartSectionProps {
-  data: HourlyDataPoint[];
+  data: {
+    hour: string;
+    value: number;
+  }[];
 }
 
 export default function LineChartSection({ data }: LineChartSectionProps) {
@@ -15,7 +17,7 @@ export default function LineChartSection({ data }: LineChartSectionProps) {
   const stats = useMemo(() => {
     if (data.length === 0) return { max: 0, min: 0, avg: 0, total: 0 };
 
-    const views = data.map((item) => item.views);
+  const views = data.map((item) => item.value);
     const max = Math.max(...views);
     const min = Math.min(...views);
     const total = views.reduce((sum, val) => sum + val, 0);
@@ -31,8 +33,8 @@ export default function LineChartSection({ data }: LineChartSectionProps) {
     const firstHalf = data.slice(0, Math.floor(data.length / 2));
     const secondHalf = data.slice(Math.floor(data.length / 2));
 
-    const firstAvg = firstHalf.reduce((sum, item) => sum + item.views, 0) / firstHalf.length;
-    const secondAvg = secondHalf.reduce((sum, item) => sum + item.views, 0) / secondHalf.length;
+  const firstAvg = firstHalf.reduce((sum, item) => sum + item.value, 0) / firstHalf.length;
+  const secondAvg = secondHalf.reduce((sum, item) => sum + item.value, 0) / secondHalf.length;
 
     const percentage = Math.round(((secondAvg - firstAvg) / firstAvg) * 100);
     return { isUp: secondAvg > firstAvg, percentage: Math.abs(percentage) };
@@ -198,12 +200,12 @@ export default function LineChartSection({ data }: LineChartSectionProps) {
                     : "bg-gradient-to-r from-indigo-500 to-blue-500"
                 }`}
                 style={{
-                  width: `${(item.views / maxValue) * 100}%`,
+                  width: `${(item.value / maxValue) * 100}%`,
                 }}
               >
                 {hoveredIndex === index && (
                   <span className="text-white text-xs font-bold whitespace-nowrap">
-                    {item.views}
+                    {item.value}
                   </span>
                 )}
               </div>
@@ -221,7 +223,7 @@ export default function LineChartSection({ data }: LineChartSectionProps) {
                   : "text-gray-600"
               }`}
             >
-              {item.views}
+              {item.value}
             </div>
           </div>
         ))}
@@ -245,7 +247,9 @@ export default function LineChartSection({ data }: LineChartSectionProps) {
         <p className={`text-sm mt-2 ${isDark ? "text-blue-100" : "text-blue-900"}`}>
           Peak views at{" "}
           <span className="font-bold">
-            {data.reduce((max, item) => (item.views > max.views ? item : max)).hour}
+            {data.length > 0
+              ? data.reduce((max, item) => (item.value > max.value ? item : max)).hour
+              : "N/A"}
           </span>{" "}
           with <span className="font-bold">{stats.max}</span> views
         </p>

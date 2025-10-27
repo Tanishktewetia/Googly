@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './Login'
 import AdminPanel from './AdminPanel'
@@ -44,6 +44,22 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
+  useEffect(() => {
+    // Set admin panel title based on route
+    const setTitle = () => {
+      const path = window.location.pathname;
+      let title = "Admin";
+      if (path.startsWith("/admin-panel")) {
+        title = "Admin-Panel";
+      } else if (path.startsWith("/login")) {
+        title = "Admin-Login";
+      }
+      document.title = title;
+    };
+    setTitle();
+    window.addEventListener("popstate", setTitle);
+    return () => window.removeEventListener("popstate", setTitle);
+  }, []);
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/admin-panel" replace />} />

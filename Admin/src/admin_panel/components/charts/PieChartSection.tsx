@@ -2,17 +2,28 @@ import React, { useRef, useMemo } from "react";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import { useTheme } from "../../contexts/ThemeContext";
-import { WeeklyDataPoint } from "../../utils/mockData";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 interface PieChartSectionProps {
-  data: WeeklyDataPoint[];
+  data: {
+    day: string;
+    value: number;
+  }[];
 }
 
 export default function PieChartSection({ data }: PieChartSectionProps) {
   const { isDark } = useTheme();
   const chartRef = useRef<any>(null);
+
+  // Destroy chart instance on unmount
+  React.useEffect(() => {
+    return () => {
+      if (chartRef.current && chartRef.current.chart) {
+        chartRef.current.chart.destroy();
+      }
+    };
+  }, [chartRef, data]);
 
   const colors = [
     "rgba(99, 102, 241, 0.8)",    // Indigo
@@ -36,7 +47,7 @@ export default function PieChartSection({ data }: PieChartSectionProps) {
 
   // Check if all views are zero
   const hasZeroViews = useMemo(() => {
-    return data.every((item) => item.views === 0);
+    return data.every((item) => item.value === 0);
   }, [data]);
 
   // If all views are zero, show greyed-out donut
@@ -59,7 +70,7 @@ export default function PieChartSection({ data }: PieChartSectionProps) {
         datasets: [
           {
             label: "Views by Day",
-            data: data.map((item) => item.views),
+            data: data.map((item) => item.value),
             backgroundColor: colors,
             borderColor: borderColors,
             borderWidth: 2,
@@ -131,7 +142,12 @@ export default function PieChartSection({ data }: PieChartSectionProps) {
           opacity: hasZeroViews ? 0.6 : 1,
         }}
       >
-        <Doughnut ref={chartRef} data={chartData} options={options} />
+        <Doughnut
+          key={data.map(d => d.day + d.value).join("-")}
+          ref={chartRef}
+          data={chartData}
+          options={options}
+        />
       </div>
     </div>
   );

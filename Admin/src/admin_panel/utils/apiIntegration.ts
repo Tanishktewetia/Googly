@@ -4,22 +4,37 @@
 export const API_BASE_URL = "http://localhost:5002";
 
 // Stub functions that do nothing
+
 export const fetchStats = async () => {
-  return { currentHour: 0, today: 0, totalVisits: 0, last7Days: 0 };
+  const res = await fetch(`${API_BASE_URL}/api/analytics/stats`);
+  if (!res.ok) throw new Error("Failed to fetch stats");
+  return await res.json();
 };
+
 
 export const fetchBarChartData = async (period: "7days" | "30days" | "60days" = "30days") => {
-  return [];
+  const res = await fetch(`${API_BASE_URL}/api/analytics/bar?period=${period}`);
+  if (!res.ok) throw new Error("Failed to fetch bar chart data");
+  return await res.json();
 };
+
 
 export const fetchHourlyData = async () => {
-  return [];
+  const res = await fetch(`${API_BASE_URL}/api/analytics/hourly`);
+  if (!res.ok) throw new Error("Failed to fetch hourly data");
+  return await res.json();
 };
+
 
 export const fetchWeeklyData = async () => {
-  return [];
+  const res = await fetch(`${API_BASE_URL}/api/analytics/weekly`);
+  if (!res.ok) throw new Error("Failed to fetch weekly data");
+  return await res.json();
 };
 
+
 export const resetAnalyticsData = async () => {
-  return { success: true };
+  const res = await fetch(`${API_BASE_URL}/api/analytics/reset`, { method: "POST" });
+  if (!res.ok) throw new Error("Failed to reset analytics data");
+  return await res.json();
 };

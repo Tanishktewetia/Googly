@@ -75,6 +75,40 @@ export function Router() {
     }
   }, [scrollTarget, currentPage]);
 
+  useEffect(() => {
+    // Set page title dynamically
+    let pageTitle = "Googlypet";
+    switch (currentPage) {
+      case "home":
+        pageTitle = "Googlypet-Home";
+        break;
+      case "gallery":
+        pageTitle = "Googlypet-Gallery";
+        break;
+      case "services":
+        pageTitle = "Googlypet-Services";
+        break;
+      case "about":
+        pageTitle = "Googlypet-About";
+        break;
+      case "contact":
+        pageTitle = "Googlypet-Contact";
+        break;
+      case "testimonials":
+        pageTitle = "Googlypet-Testimonials";
+        break;
+      case "privacy":
+        pageTitle = "Googlypet-Privacy";
+        break;
+      case "terms":
+        pageTitle = "Googlypet-Terms";
+        break;
+      default:
+        pageTitle = "Googlypet";
+    }
+    document.title = pageTitle;
+  }, [currentPage]);
+
   const renderPage = () => {
     switch (currentPage) {
       case "home":

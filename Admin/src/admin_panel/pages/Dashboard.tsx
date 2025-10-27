@@ -8,11 +8,13 @@ import ResetDataButton from "../components/ResetDataButton"
 import { mockAnalyticsData, AnalyticsData } from "../utils/mockData"
 import { fetchStats, fetchBarChartData, fetchHourlyData, fetchWeeklyData, resetAnalyticsData } from "../utils/apiIntegration"
 
-const CONFIG = { USE_REAL_API: false, REFRESH_INTERVAL: 30000, DEFAULT_BAR_PERIOD: "30days" as const }
+const CONFIG = { USE_REAL_API: true, REFRESH_INTERVAL: 30000, DEFAULT_BAR_PERIOD: "30days" as const }
 
 export default function Dashboard() {
   const { isDark } = useTheme()
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData>(mockAnalyticsData)
+  const [chartRemountKey, setChartRemountKey] = useState(0)
+  const [showCharts, setShowCharts] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [currentBarPeriod, setCurrentBarPeriod] = useState<"7days" | "30days">("30days")
@@ -47,6 +49,7 @@ export default function Dashboard() {
     if (!window.confirm("Reset all counts?")) return
     try {
       setLoading(true)
+      setShowCharts(false)
       if (CONFIG.USE_REAL_API) {
         await resetAnalyticsData(); await fetchAllData()
       } else {
@@ -57,6 +60,8 @@ export default function Dashboard() {
           weeklyData: analyticsData.weeklyData.map(x => ({ ...x, views: 0 }))
         })
       }
+      setChartRemountKey(prev => prev + 1)
+      setTimeout(() => setShowCharts(true), 50)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error")
     } finally {
@@ -101,10 +106,39 @@ export default function Dashboard() {
             <DashboardCards stats={analyticsData.stats} />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div className={`rounded-lg shadow p-6 ${card}`}><BarChartSection data={analyticsData.barChartData} onPeriodChange={setCurrentBarPeriod} currentPeriod={currentBarPeriod} /></div>
-            <div className={`rounded-lg shadow p-6 ${card}`}><PieChartSection data={analyticsData.weeklyData} /></div>
+            {showCharts && (
+              <>
+                <div className={`rounded-lg shadow p-6 ${card}`}>
+                  <BarChartSection
+                    key={chartRemountKey + '-bar'}
+                    data={analyticsData.barChartData.map(item => ({
+                      label: item.date ?? '',
+                      value: item.views ?? 0
+                    }))}
+                    onPeriodChange={setCurrentBarPeriod}
+                    currentPeriod={currentBarPeriod}
+                  />
+                </div>
+                <div className={`rounded-lg shadow p-6 ${card}`}>
+                  <PieChartSection
+                    key={chartRemountKey + '-pie'}
+                    data={analyticsData.weeklyData.map(item => ({
+                      day: item.day ?? '',
+                      value: item.views ?? 0
+                    }))}
+                  />
+                </div>
+              </>
+            )}
           </div>
-          <div className={`rounded-lg shadow p-6 ${card}`}><LineChartSection data={analyticsData.hourlyData} /></div>
+          <div className={`rounded-lg shadow p-6 ${card}`}>
+            <LineChartSection
+              data={analyticsData.hourlyData.map(item => ({
+                hour: item.hour ?? '',
+                value: item.views ?? 0
+              }))}
+            />
+          </div>
           <div className={`mt-8 p-4 rounded text-sm ${isDark ? "bg-gray-800 text-gray-400" : "bg-gray-100 text-gray-600"}`}><p>Updated: {new Date().toLocaleTimeString()}</p></div>
         </div>
       </div>

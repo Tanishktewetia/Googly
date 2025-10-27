@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://googlypet.com/sitemap.xml
+Sitemap: https://googlypet.in/sitemap.xml
