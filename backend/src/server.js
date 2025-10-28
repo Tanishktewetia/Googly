@@ -60,6 +60,7 @@ app.use(
       "http://localhost:5175",
       "http://localhost:5173", // Add Vite default port
       "http://localhost:5002", // Backend port for testing
+        "https://googlypet.vercel.app/", // Vercel deployed frontend
     ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
@@ -484,6 +485,11 @@ app.use("/api/services-page", servicesPageRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/gallery/stats", galleryStatsRoutes);
 app.use("/api/upload", uploadRoutes);
+
+// Root route
+app.get('/', (req, res) => {
+  res.send('GooglyPet backend is running ✅');
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {
