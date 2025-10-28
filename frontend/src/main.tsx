@@ -5,7 +5,7 @@ import App from './App';
 import './index.css';
 
 // Log page view to backend
-fetch('http://localhost:5002/api/analytics/view', {
+fetch('https://googlypet.onrender.com/api/analytics/view', {
 	method: 'POST',
 	headers: { 'Content-Type': 'application/json' },
 	body: JSON.stringify({

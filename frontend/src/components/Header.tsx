@@ -41,7 +41,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     const fetchBanner = async () => {
       try {
         setBannerLoading(true);
-        const response = await fetch("http://localhost:5002/api/banners");
+  const response = await fetch("https://googlypet.onrender.com/api/banners");
         if (response.ok) {
           const data = await response.json();
           if (data && data.is_active) {
@@ -65,7 +65,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     const fetchNavbarConfig = async () => {
       try {
         setNavbarLoading(true);
-        const response = await fetch("http://localhost:5002/api/navbars");
+  const response = await fetch("https://googlypet.onrender.com/api/navbars");
         if (response.ok) {
           const data = await response.json();
           if (data && data.is_active) {

@@ -60,8 +60,8 @@ const iconMap: Record<string, any> = {
 
 const getIcon = (iconName?: string) => iconMap[iconName || "Shield"] || Shield;
 
-const API_URL = "http://localhost:5002/api/home-page";
-const SERVICES_API_URL = "http://localhost:5002/api/services-page";
+const API_URL = "https://googlypet.onrender.com/api/home-page";
+const SERVICES_API_URL = "https://googlypet.onrender.com/api/services-page";
 
 interface Stat {
   id: number;

@@ -125,10 +125,10 @@ ${formData.message || 'None provided'}`
         } : undefined
       };
 
-      console.log('📤 Sending form submission to http://localhost:5002/api/contact');
+  console.log('📤 Sending form submission to https://googlypet.onrender.com/api/contact');
       console.log('📦 Payload:', payload);
 
-      const response = await fetch('http://localhost:5002/api/contact', {
+  const response = await fetch('https://googlypet.onrender.com/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -228,7 +228,7 @@ ${formData.message || 'None provided'}`
       try {
         // Fetch contact methods
         console.log('📡 Fetching contact methods...');
-        const methodsRes = await fetch('http://localhost:5002/api/contact/methods');
+  const methodsRes = await fetch('https://googlypet.onrender.com/api/contact/methods');
         if (methodsRes.ok) {
           const responseData = await methodsRes.json();
           const methodsData = responseData.data || responseData;
@@ -256,7 +256,7 @@ ${formData.message || 'None provided'}`
 
         // Fetch hours
         console.log('📡 Fetching hours...');
-        const hoursRes = await fetch('http://localhost:5002/api/contact/hours');
+  const hoursRes = await fetch('https://googlypet.onrender.com/api/contact/hours');
         if (hoursRes.ok) {
           const responseData = await hoursRes.json();
           const hoursData = responseData.data || responseData;
@@ -276,7 +276,7 @@ ${formData.message || 'None provided'}`
 
         // Fetch FAQs (correct endpoint is /faq not /faqs)
         console.log('📡 Fetching FAQs...');
-        const faqsRes = await fetch('http://localhost:5002/api/contact/faq');
+  const faqsRes = await fetch('https://googlypet.onrender.com/api/contact/faq');
         if (faqsRes.ok) {
           const responseData = await faqsRes.json();
           const faqsData = responseData.data || responseData;
@@ -289,7 +289,7 @@ ${formData.message || 'None provided'}`
 
         // Fetch quick facts
         console.log('📡 Fetching quick facts...');
-        const factsRes = await fetch('http://localhost:5002/api/contact/quick-facts');
+  const factsRes = await fetch('https://googlypet.onrender.com/api/contact/quick-facts');
         if (factsRes.ok) {
           const responseData = await factsRes.json();
           const factsData = responseData.data || responseData;
@@ -301,7 +301,7 @@ ${formData.message || 'None provided'}`
 
         // Fetch location info
         console.log('📡 Fetching location info...');
-        const mapRes = await fetch('http://localhost:5002/api/contact/location');
+  const mapRes = await fetch('https://googlypet.onrender.com/api/contact/location');
         if (mapRes.ok) {
           const responseData = await mapRes.json();
           const mapData = responseData.data || responseData;

@@ -29,8 +29,8 @@ interface GalleryPageProps {
   onNavigate: (page: PageType) => void;
 }
 
-const API_URL = "http://localhost:5002/api/gallery/items";
-const STATS_API_URL = "http://localhost:5002/api/gallery/stats";
+const API_URL = "https://googlypet.onrender.com/api/gallery/items";
+const STATS_API_URL = "https://googlypet.onrender.com/api/gallery/stats";
 
 const getIconComponent = (iconName: string) => {
   const icons: { [key: string]: typeof Camera } = {
