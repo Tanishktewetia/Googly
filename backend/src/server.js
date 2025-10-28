@@ -1,3 +1,58 @@
+// ...existing code...
+// ...existing code...
+// ...existing code...
+// ...existing code...
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { sendEmail, sendOTPEmail } from "./utils/mailer.js";
+import {
+  generateAndStoreOTP,
+  validateOTP,
+  hasValidOTP,
+} from "./utils/otp-manager.js";
+import {
+  saveContactSubmission,
+  cleanupExpiredSubmissions,
+} from "./utils/contact-db.js";
+import {
+  verifyAdmin,
+  setActiveSession,
+  clearActiveSession,
+} from "./middleware/auth.js";
+import { initializeContactTables } from "./utils/init-contact-tables.js";
+import { initializeHomePageTables } from "./utils/init-home-page-tables.js";
+import { recordAdminLogin, recordAdminLogout } from "./utils/admin-login-db.js";
+import dealsRouter from "./routes/deals.js";
+import bannersRouter from "./routes/banners.js";
+import navbarsRouter from "./routes/navbars.js";
+import whatsappsRouter from "./routes/whatsapps.js";
+import footersRouter from "./routes/footers.js";
+import aboutRoutes from "./routes/about.js";
+import contactRoutes from "./routes/contact.js";
+import adminLoginHistoryRoutes from "./routes/admin-login-history.js";
+import homePageRoutes from "./routes/home-page.js";
+import servicesPageRoutes from "./routes/services-page.js";
+import galleryRoutes from "./routes/gallery.js";
+import galleryStatsRoutes from "./routes/gallery-stats.js";
+import uploadRoutes from "./routes/upload.js";
+import analyticsRouter from "./routes/analytics.js";
+
+// Load environment variables from parent directory
+dotenv.config({ path: "../.env" });
+
+// Ensure required environment variables are set
+const requiredEnvVars = ["SUPABASE_JWT_SECRET", "ADMIN_PASS"];
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(`Missing required environment variable: ${envVar}`);
+    process.exit(1);
+  }
+}
+
+const app = express();
 // Request logging middleware
 app.use((req, res, next) => {
   console.log(`🌐 [${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
@@ -144,61 +199,6 @@ app.get('/api/debug/environment', (req, res) => {
     ]
   });
 });
-// ...existing code...
-// ...existing code...
-// ...existing code...
-// ...existing code...
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { sendEmail, sendOTPEmail } from "./utils/mailer.js";
-import {
-  generateAndStoreOTP,
-  validateOTP,
-  hasValidOTP,
-} from "./utils/otp-manager.js";
-import {
-  saveContactSubmission,
-  cleanupExpiredSubmissions,
-} from "./utils/contact-db.js";
-import {
-  verifyAdmin,
-  setActiveSession,
-  clearActiveSession,
-} from "./middleware/auth.js";
-import { initializeContactTables } from "./utils/init-contact-tables.js";
-import { initializeHomePageTables } from "./utils/init-home-page-tables.js";
-import { recordAdminLogin, recordAdminLogout } from "./utils/admin-login-db.js";
-import dealsRouter from "./routes/deals.js";
-import bannersRouter from "./routes/banners.js";
-import navbarsRouter from "./routes/navbars.js";
-import whatsappsRouter from "./routes/whatsapps.js";
-import footersRouter from "./routes/footers.js";
-import aboutRoutes from "./routes/about.js";
-import contactRoutes from "./routes/contact.js";
-import adminLoginHistoryRoutes from "./routes/admin-login-history.js";
-import homePageRoutes from "./routes/home-page.js";
-import servicesPageRoutes from "./routes/services-page.js";
-import galleryRoutes from "./routes/gallery.js";
-import galleryStatsRoutes from "./routes/gallery-stats.js";
-import uploadRoutes from "./routes/upload.js";
-import analyticsRouter from "./routes/analytics.js";
-
-// Load environment variables from parent directory
-dotenv.config({ path: "../.env" });
-
-// Ensure required environment variables are set
-const requiredEnvVars = ["SUPABASE_JWT_SECRET", "ADMIN_PASS"];
-for (const envVar of requiredEnvVars) {
-  if (!process.env[envVar]) {
-    console.error(`Missing required environment variable: ${envVar}`);
-    process.exit(1);
-  }
-}
-
-const app = express();
 const port = process.env.PORT || 5002;
 
 // Middleware
