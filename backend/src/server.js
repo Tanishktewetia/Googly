@@ -1,3 +1,148 @@
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`🌐 [${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
+  console.log(`   Origin: ${req.headers.origin || 'No origin'}`);
+  console.log(`   User-Agent: ${req.headers['user-agent']?.substring(0, 50)}...`);
+  next();
+});
+
+// Specific API route logging
+app.use('/api', (req, res, next) => {
+  console.log(`📡 API Request: ${req.method} ${req.path}`);
+  next();
+});
+// API Documentation and health check
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    status: 'OK', 
+    service: 'GooglyPet Backend',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+    version: '1.0.0'
+  });
+});
+
+app.get('/api/status', (req, res) => {
+  res.json({
+    service: 'GooglyPet Backend API',
+    status: 'operational',
+    baseUrl: 'https://googlypet.onrender.com',
+    timestamp: new Date().toISOString(),
+    availableEndpoints: {
+      socialLinks: 'GET /api/footer/social-links',
+      services: 'GET /api/footer/services', 
+      contactInfo: 'GET /api/footer/contact-info',
+      bottomBar: 'GET /api/footer/bottom-bar',
+      adminLogin: 'POST /api/admin/login',
+      adminVerify: 'GET /api/admin/verify',
+      adminLogout: 'POST /api/admin/logout',
+      adminSendOTP: 'POST /api/admin/send-otp',
+      adminContactSubmissions: 'GET /api/admin/contact-submissions',
+      contactForm: 'POST /api/contact',
+      deals: 'GET /api/deals',
+      banners: 'GET /api/banners',
+      about: 'GET /api/about',
+      homePage: 'GET /api/home-page',
+      servicesPage: 'GET /api/services-page',
+      gallery: 'GET /api/gallery'
+    },
+    cors: {
+      allowedOrigins: [
+        'https://googlypet.vercel.app',
+        'https://admin-eight-rho-41.vercel.app',
+        'http://localhost:3000'
+      ]
+    }
+  });
+});
+
+// API base route
+app.get('/api', (req, res) => {
+  res.json({
+    message: 'GooglyPet API is running ✅',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      health: '/api/health',
+      footer: {
+        socialLinks: '/api/footer/social-links',
+        services: '/api/footer/services',
+        contactInfo: '/api/footer/contact-info',
+        bottomBar: '/api/footer/bottom-bar'
+      },
+      admin: {
+        login: '/api/admin/login',
+        verify: '/api/admin/verify',
+        contactSubmissions: '/api/admin/contact-submissions'
+      },
+      contact: '/api/contact',
+      deals: '/api/deals',
+      banners: '/api/banners',
+      about: '/api/about'
+    }
+  });
+});
+
+// Also handle /api/ for consistency
+app.get('/api/', (req, res) => {
+  res.redirect('/api');
+});
+
+// Test endpoint for frontend connection
+app.get('/api/test-connection', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Backend connection successful!',
+    backend: 'GooglyPet Render',
+    frontend: req.headers.origin || 'Unknown',
+    timestamp: new Date().toISOString(),
+    data: {
+      socialLinks: 'Available at /api/footer/social-links',
+      services: 'Available at /api/footer/services',
+      contactInfo: 'Available at /api/footer/contact-info'
+    }
+  });
+});
+
+// Debug endpoint to check all mounted routes
+app.get('/api/debug/routes', (req, res) => {
+  const routes = [];
+  app._router.stack.forEach((middleware) => {
+    if (middleware.route) {
+      routes.push({
+        path: middleware.route.path,
+        methods: Object.keys(middleware.route.methods)
+      });
+    } else if (middleware.name === 'router') {
+      middleware.handle.stack.forEach((handler) => {
+        if (handler.route) {
+          routes.push({
+            path: handler.route.path,
+            methods: Object.keys(handler.route.methods)
+          });
+        }
+      });
+    }
+  });
+  res.json({
+    totalRoutes: routes.length,
+    routes: routes
+  });
+});
+
+// Environment info endpoint
+app.get('/api/debug/environment', (req, res) => {
+  res.json({
+    nodeEnv: process.env.NODE_ENV,
+    port: process.env.PORT,
+    databaseUrl: process.env.DATABASE_URL ? 'Set' : 'Not set',
+    emailUser: process.env.EMAIL_USER ? 'Set' : 'Not set',
+    corsOrigins: [
+      'https://googlypet.vercel.app',
+      'https://admin-eight-rho-41.vercel.app'
+    ]
+  });
+});
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -60,7 +205,8 @@ app.use(
       "http://localhost:5175",
       "http://localhost:5173", // Add Vite default port
       "http://localhost:5002", // Backend port for testing
-        "https://googlypet.vercel.app/", // Vercel deployed frontend
+      "https://googlypet.vercel.app", // Vercel deployed frontend
+      "https://admin-eight-rho-41.vercel.app", // Vercel deployed admin panel
     ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
