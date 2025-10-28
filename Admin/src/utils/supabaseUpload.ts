@@ -24,7 +24,7 @@ export const uploadImageToSupabase = async (
 
     console.log('Starting image upload:', { fileName, filePath, fileSize: file.size });
 
-    const response = await fetch(`http://localhost:5002/api/upload/supabase`, {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/api/upload/supabase`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('adminToken')}`,

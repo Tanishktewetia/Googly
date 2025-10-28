@@ -5,8 +5,8 @@ import { useToast } from "../contexts/ToastContext";
 import { uploadImageToSupabase, deleteImageFromSupabase } from "../../utils/supabaseUpload";
 import { getJsonHeaders } from "../../utils/authHelper";
 
-const API_URL = "http://localhost:5002/api/gallery/items";
-const STATS_API_URL = "http://localhost:5002/api/gallery/stats";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/gallery/items`;
+const STATS_API_URL = `${import.meta.env.VITE_API_URL}/api/gallery/stats`;
 
 interface GalleryItem {
   id: number;

@@ -49,7 +49,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       const token = localStorage.getItem('adminToken')
       if (!token) return
 
-      const response = await fetch('http://localhost:5002/api/admin/login-history/session', {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/api/admin/login-history/session`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

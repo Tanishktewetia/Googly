@@ -44,7 +44,7 @@ export default function DealsManager() {
   const fetchDeals = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/deals/admin/all', {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/api/deals/admin/all`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
         }
