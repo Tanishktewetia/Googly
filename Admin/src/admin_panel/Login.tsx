@@ -1,9 +1,12 @@
+/// <reference types="vite/client" />
+/// <reference types="node" />
+
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "./contexts/ThemeContext";
 import { useAuth } from "./contexts/AuthContext";
 
-const API_URL = "http://localhost:5002/api/admin";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/admin`;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -16,7 +19,7 @@ export default function Login() {
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
   const [otpSent, setOtpSent] = useState(false);
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timerIntervalRef = useRef<number | null>(null);
 
   console.log("🔓 Login component rendered, isDark:", isDark);
 

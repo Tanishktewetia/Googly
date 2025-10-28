@@ -91,6 +91,8 @@ const defaultTeam = [
   }
 ];
 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
 export function AboutPage({ onNavigate }: AboutPageProps) {
   // State for database data
   const [stats, setStats] = useState<Stat[]>([]);
@@ -103,9 +105,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   const fetchAboutData = async () => {
     try {
       const [statsRes, teamRes, journeyRes] = await Promise.all([
-        fetch('http://localhost:5002/api/about/stats'),
-        fetch('http://localhost:5002/api/about/team'),
-        fetch('http://localhost:5002/api/about/journey'),
+        fetch(`${API_BASE_URL}/api/about/stats`),
+        fetch(`${API_BASE_URL}/api/about/team`),
+        fetch(`${API_BASE_URL}/api/about/journey`),
       ]);
 
       if (statsRes.ok) {
