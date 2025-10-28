@@ -49,7 +49,8 @@ export function ContactSubmissionsPage() {
         
         console.log('📡 Fetching submissions with token:', token.substring(0, 20) + '...')
         
-        const response = await fetch('http://localhost:5002/api/admin/contact-submissions', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/admin/contact-submissions`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
@@ -83,7 +84,8 @@ export function ContactSubmissionsPage() {
     if (!window.confirm('Are you sure you want to delete this submission?')) return
 
     try {
-      const response = await fetch(`http://localhost:5002/api/admin/contact-submissions/${id}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/admin/contact-submissions/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -105,7 +107,8 @@ export function ContactSubmissionsPage() {
     if (!window.confirm('Are you sure you want to delete ALL submissions? This cannot be undone!')) return
 
     try {
-      const response = await fetch('http://localhost:5002/api/admin/contact-submissions', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/admin/contact-submissions`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -128,7 +131,8 @@ export function ContactSubmissionsPage() {
 
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/admin/contact-submissions', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/admin/contact-submissions`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

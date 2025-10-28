@@ -73,10 +73,11 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
   const fetchAllData = async () => {
     try {
       setLoading(true)
+      const baseUrl = import.meta.env.VITE_API_URL;
       const [statsRes, teamRes, journeyRes] = await Promise.all([
-        fetch('http://localhost:5002/api/about/stats'),
-        fetch('http://localhost:5002/api/about/team'),
-        fetch('http://localhost:5002/api/about/journey'),
+        fetch(`${baseUrl}/api/about/stats`),
+        fetch(`${baseUrl}/api/about/team`),
+        fetch(`${baseUrl}/api/about/journey`),
       ])
 
       const statsData = await statsRes.json()
@@ -126,7 +127,8 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
         return
       }
 
-      const response = await fetch(`http://localhost:5002/api/about/stats/${editingStatId}`, {
+      const baseUrl = import.meta.env.VITE_API_URL;
+      const response = await fetch(`${baseUrl}/api/about/stats/${editingStatId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -173,7 +175,8 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
         return
       }
 
-      const response = await fetch(`http://localhost:5002/api/about/team/${editingTeamId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/about/team/${editingTeamId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -227,7 +230,8 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
 
       console.log('Creating team with data:', teamForm)
 
-      const response = await fetch('http://localhost:5002/api/about/team', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/about/team`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -260,7 +264,8 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
 
     try {
       const token = localStorage.getItem('adminToken')
-      const response = await fetch(`http://localhost:5002/api/about/team/${id}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/about/team/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -300,7 +305,8 @@ export default function AboutUsManager({ page }: AboutUsManagerProps) {
         return
       }
 
-      const response = await fetch(`http://localhost:5002/api/about/journey/${editingJourneyId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/about/journey/${editingJourneyId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

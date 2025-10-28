@@ -97,7 +97,7 @@ export default function FooterManager() {
       const headers = { 'Authorization': `Bearer ${adminToken}` }
 
       const [socialRes, servicesRes, contactRes, legalRes, barRes] = await Promise.all([
-        fetch('http://localhost:5002/api/footer/admin/social-links', { headers }),
+  fetch(`${import.meta.env.VITE_API_URL}/api/footer/admin/social-links`, { headers }),
         fetch('http://localhost:5002/api/footer/admin/services', { headers }),
         fetch('http://localhost:5002/api/footer/contact-info'),
         fetch('http://localhost:5002/api/footer/admin/legal-pages', { headers }),

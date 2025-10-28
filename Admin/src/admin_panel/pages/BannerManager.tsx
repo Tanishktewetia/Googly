@@ -30,7 +30,8 @@ export default function BannerManager() {
   const fetchBanners = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/banners/admin/all', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/banners/admin/all`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
         }
@@ -67,7 +68,8 @@ export default function BannerManager() {
         throw new Error('Admin token not found. Please login again.')
       }
 
-      const endpoint = `http://localhost:5002/api/banners/admin/update/${editingId}`
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const endpoint = `${baseUrl}/api/banners/admin/update/${editingId}`
 
       const payload = {
         title: formData.title,
@@ -117,7 +119,8 @@ export default function BannerManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found')
 
-      const response = await fetch(`http://localhost:5002/api/banners/admin/activate/${id}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/banners/admin/activate/${id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${adminToken}`

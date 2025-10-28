@@ -65,7 +65,8 @@ export const deleteImageFromSupabase = async (imageUrl: string): Promise<void> =
       filePath = imageUrl.split(`${BUCKET_NAME}/`)[1];
     }
 
-    const response = await fetch(`http://localhost:5002/api/upload/supabase`, {
+    const baseUrl = import.meta.env.VITE_API_URL;
+    const response = await fetch(`${baseUrl}/api/upload/supabase`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',

@@ -97,7 +97,8 @@ export default function ContactUsManager() {
   const fetchAllData = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/contact/all')
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/all`)
       const data = await response.json()
 
       if (data.success && data.data) {
@@ -143,7 +144,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/methods/${editingMethodId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/methods/${editingMethodId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -177,7 +179,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/hours/${editingHourId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/hours/${editingHourId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -211,7 +214,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/quick-facts/${editingFactId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/quick-facts/${editingFactId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -247,7 +251,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/location/${editingLocationId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/location/${editingLocationId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -285,7 +290,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch('http://localhost:5002/api/contact/faq', {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/faq`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -320,7 +326,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/faq/${editingFaqId}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/faq/${editingFaqId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -347,7 +354,8 @@ export default function ContactUsManager() {
       const adminToken = localStorage.getItem('adminToken')
       if (!adminToken) throw new Error('Admin token not found. Please login again.')
 
-      const response = await fetch(`http://localhost:5002/api/contact/faq/${id}`, {
+  const baseUrl = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${baseUrl}/api/contact/faq/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${adminToken}`
