@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-/// <reference types="node" />
 
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
