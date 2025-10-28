@@ -1,3 +1,6 @@
+// ...existing code...
+// ...existing code...
+
 // Request logging middleware
 app.use((req, res, next) => {
   console.log(`🌐 [${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
@@ -11,6 +14,7 @@ app.use('/api', (req, res, next) => {
   console.log(`📡 API Request: ${req.method} ${req.path}`);
   next();
 });
+
 // API Documentation and health check
 app.get('/api/health', (req, res) => {
   res.json({ 
@@ -143,6 +147,7 @@ app.get('/api/debug/environment', (req, res) => {
     ]
   });
 });
+// ...existing code...
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
