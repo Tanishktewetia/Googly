@@ -91,7 +91,8 @@ const defaultTeam = [
   }
 ];
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+// Vite exposes env on import.meta.env at runtime; cast to any to satisfy TypeScript
+const API_BASE_URL = (import.meta as any).env?.VITE_API_URL ?? "";
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
   // State for database data
