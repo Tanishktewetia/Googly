@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const logoutTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const logoutTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Decode JWT token to get expiration time
   const decodeToken = (token: string) => {

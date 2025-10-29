@@ -18,7 +18,7 @@ export default function Login() {
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
   const [otpSent, setOtpSent] = useState(false);
-  const timerIntervalRef = useRef<number | null>(null);
+  const timerIntervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   console.log("🔓 Login component rendered, isDark:", isDark);
 
