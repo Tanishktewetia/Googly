@@ -192,7 +192,7 @@ app.get('/api/debug/environment', (req, res) => {
     nodeEnv: process.env.NODE_ENV,
     port: process.env.PORT,
     databaseUrl: process.env.DATABASE_URL ? 'Set' : 'Not set',
-    emailUser: process.env.EMAIL_USER ? 'Set' : 'Not set',
+    resendApiKey: process.env.RESEND_API_KEY ? 'Set' : 'Not set',
     corsOrigins: [
       'https://googlypet.vercel.app',
       'https://admin-eight-rho-41.vercel.app'
@@ -239,53 +239,30 @@ app.post("/api/admin/send-otp", async (req, res) => {
     // Generate and store OTP
     const { otp } = generateAndStoreOTP(identifier);
 
-    // Send OTP via email
-    const adminEmail = process.env.EMAIL_USER;
+    // Send OTP via email using Resend
+    const adminEmail = "goooglypetboarding@gmail.com"; // Use your admin email directly
 
-    if (!adminEmail) {
-      console.error("EMAIL_USER not configured");
-      return res.status(500).json({ message: "Email service not configured" });
-    }
-
-    const mailOptions = {
-      from: {
-        name: "GooglyPet Admin",
-        address: process.env.EMAIL_USER,
-      },
+    // Compose OTP email
+    await sendOTPEmail({
       to: adminEmail,
       subject: "Admin Login OTP",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h1 style="color: #4F46E5; margin-bottom: 20px;">Admin Login OTP</h1>
           <div style="background: #F3F4F6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-            <p style="font-size: 24px; font-weight: bold; color: #1F2937; text-align: center; letter-spacing: 8px;">
-              ${otp}
-            </p>
+            <p style="font-size: 1.25rem; color: #111827;">Your OTP code is:</p>
+            <p style="font-size: 2rem; color: #4F46E5; font-weight: bold; letter-spacing: 2px;">${otp}</p>
+            <p style="color: #6B7280; font-size: 0.875rem; margin-top: 10px;">This code will expire in 5 minutes.</p>
           </div>
-          <p style="color: #6B7280; font-size: 14px;">
-            This OTP is valid for 5 minutes. If you didn't request this OTP, please ignore this email.
-          </p>
-          <p style="color: #6B7280; font-size: 12px; margin-top: 20px;">
-            Time: ${new Date().toLocaleString()}
-          </p>
         </div>
       `,
-      text: `Your admin login OTP is: ${otp}\n\nThis OTP is valid for 5 minutes.\n\nIf you didn't request this OTP, please ignore this email.`,
-    };
-
-    // Send OTP email
-    await sendOTPEmail(mailOptions);
-
-    console.log(`OTP sent to admin email: ${adminEmail}`);
-
-    res.json({
-      success: true,
-      message: "OTP sent successfully",
-      expiresIn: 300, // 5 minutes in seconds
+      text: `Your OTP code is: ${otp}\nThis code will expire in 5 minutes.`
     });
+
+    return res.status(200).json({ message: "OTP sent successfully" });
   } catch (error) {
-    console.error("Error sending OTP:", error);
-    res.status(500).json({ message: "Failed to send OTP" });
+    console.error("Error sending OTP email:", error);
+    return res.status(500).json({ message: "Failed to send OTP email" });
   }
 });
 
@@ -665,6 +642,7 @@ app.listen(port, async () => {
   // Initialize contact page tables on startup
   try {
     await initializeContactTables();
+    console.log("Contact tables initialized");
   } catch (error) {
     console.error("Failed to initialize contact tables:", error);
   }
@@ -672,6 +650,7 @@ app.listen(port, async () => {
   // Initialize home page tables on startup
   try {
     await initializeHomePageTables();
+    console.log("Home page tables initialized");
   } catch (error) {
     console.error("Failed to initialize home page tables:", error);
   }
