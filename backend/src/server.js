@@ -1,7 +1,3 @@
-// ...existing code...
-// ...existing code...
-// ...existing code...
-// ...existing code...
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -18,10 +14,10 @@ import {
   cleanupExpiredSubmissions,
 } from "./utils/contact-db.js";
 import {
-  verifyAdmin,
   setActiveSession,
   clearActiveSession,
 } from "./middleware/auth.js";
+import { verifySupabaseToken } from "./middleware/verifySupabaseToken.js";
 import { initializeContactTables } from "./utils/init-contact-tables.js";
 import { initializeHomePageTables } from "./utils/init-home-page-tables.js";
 import { recordAdminLogin, recordAdminLogout } from "./utils/admin-login-db.js";
@@ -40,209 +36,131 @@ import galleryStatsRoutes from "./routes/gallery-stats.js";
 import uploadRoutes from "./routes/upload.js";
 import analyticsRouter from "./routes/analytics.js";
 
-// Load environment variables from parent directory
-dotenv.config({ path: "../.env" });
+// Load environment variables
+dotenv.config();
 
 // Ensure required environment variables are set
-const requiredEnvVars = ["SUPABASE_JWT_SECRET", "ADMIN_PASS"];
+const requiredEnvVars = ["SUPABASE_JWT_SECRET", "ADMIN_PASS", "RESEND_API_KEY"];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
-    console.error(`Missing required environment variable: ${envVar}`);
+    console.error(`❌ Missing required environment variable: ${envVar}`);
     process.exit(1);
   }
 }
 
 const app = express();
+const port = process.env.PORT || 5002;
+
+// Parse FRONTEND_URL from environment (supports comma-separated values)
+const allowedOrigins = process.env.FRONTEND_URL 
+  ? process.env.FRONTEND_URL.split(',').map(url => url.trim())
+  : [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:5173",
+      "http://localhost:5174",
+    ];
+
+console.log("🌐 Allowed CORS Origins:", allowedOrigins);
+
 // Request logging middleware
 app.use((req, res, next) => {
   console.log(`🌐 [${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
   console.log(`   Origin: ${req.headers.origin || 'No origin'}`);
-  console.log(`   User-Agent: ${req.headers['user-agent']?.substring(0, 50)}...`);
   next();
 });
 
-// Specific API route logging
-app.use('/api', (req, res, next) => {
-  console.log(`📡 API Request: ${req.method} ${req.path}`);
-  next();
-});
-
-// API Documentation and health check
-app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    service: 'GooglyPet Backend',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development',
-    version: '1.0.0'
-  });
-});
-
-app.get('/api/status', (req, res) => {
-  res.json({
-    service: 'GooglyPet Backend API',
-    status: 'operational',
-    baseUrl: 'https://googlypet.onrender.com',
-    timestamp: new Date().toISOString(),
-    availableEndpoints: {
-      socialLinks: 'GET /api/footer/social-links',
-      services: 'GET /api/footer/services', 
-      contactInfo: 'GET /api/footer/contact-info',
-      bottomBar: 'GET /api/footer/bottom-bar',
-      adminLogin: 'POST /api/admin/login',
-      adminVerify: 'GET /api/admin/verify',
-      adminLogout: 'POST /api/admin/logout',
-      adminSendOTP: 'POST /api/admin/send-otp',
-      adminContactSubmissions: 'GET /api/admin/contact-submissions',
-      contactForm: 'POST /api/contact',
-      deals: 'GET /api/deals',
-      banners: 'GET /api/banners',
-      about: 'GET /api/about',
-      homePage: 'GET /api/home-page',
-      servicesPage: 'GET /api/services-page',
-      gallery: 'GET /api/gallery'
-    },
-    cors: {
-      allowedOrigins: [
-        'https://googlypet.vercel.app',
-        'https://admin-eight-rho-41.vercel.app',
-        'http://localhost:3000'
-      ]
-    }
-  });
-});
-
-// API base route
-app.get('/api', (req, res) => {
-  res.json({
-    message: 'GooglyPet API is running ✅',
-    version: '1.0.0',
-    timestamp: new Date().toISOString(),
-    endpoints: {
-      health: '/api/health',
-      footer: {
-        socialLinks: '/api/footer/social-links',
-        services: '/api/footer/services',
-        contactInfo: '/api/footer/contact-info',
-        bottomBar: '/api/footer/bottom-bar'
-      },
-      admin: {
-        login: '/api/admin/login',
-        verify: '/api/admin/verify',
-        contactSubmissions: '/api/admin/contact-submissions'
-      },
-      contact: '/api/contact',
-      deals: '/api/deals',
-      banners: '/api/banners',
-      about: '/api/about'
-    }
-  });
-});
-
-// Also handle /api/ for consistency
-app.get('/api/', (req, res) => {
-  res.redirect('/api');
-});
-
-// Test endpoint for frontend connection
-app.get('/api/test-connection', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Backend connection successful!',
-    backend: 'GooglyPet Render',
-    frontend: req.headers.origin || 'Unknown',
-    timestamp: new Date().toISOString(),
-    data: {
-      socialLinks: 'Available at /api/footer/social-links',
-      services: 'Available at /api/footer/services',
-      contactInfo: 'Available at /api/footer/contact-info'
-    }
-  });
-});
-
-// Debug endpoint to check all mounted routes
-app.get('/api/debug/routes', (req, res) => {
-  const routes = [];
-  app._router.stack.forEach((middleware) => {
-    if (middleware.route) {
-      routes.push({
-        path: middleware.route.path,
-        methods: Object.keys(middleware.route.methods)
-      });
-    } else if (middleware.name === 'router') {
-      middleware.handle.stack.forEach((handler) => {
-        if (handler.route) {
-          routes.push({
-            path: handler.route.path,
-            methods: Object.keys(handler.route.methods)
-          });
-        }
-      });
-    }
-  });
-  res.json({
-    totalRoutes: routes.length,
-    routes: routes
-  });
-});
-
-// Environment info endpoint
-app.get('/api/debug/environment', (req, res) => {
-  res.json({
-    nodeEnv: process.env.NODE_ENV,
-    port: process.env.PORT,
-    databaseUrl: process.env.DATABASE_URL ? 'Set' : 'Not set',
-    resendApiKey: process.env.RESEND_API_KEY ? 'Set' : 'Not set',
-    corsOrigins: [
-      'https://googlypet.vercel.app',
-      'https://admin-eight-rho-41.vercel.app'
-    ]
-  });
-});
-const port = process.env.PORT || 5002;
-
-// Middleware
+// CORS Configuration with dynamic origin handling
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "http://localhost:5174",
-      "http://localhost:5175",
-      "http://localhost:5173", // Add Vite default port
-      "http://localhost:5002", // Backend port for testing
-      "https://googlypet.vercel.app", // Vercel deployed frontend
-      "https://admin-eight-rho-41.vercel.app", // Vercel deployed admin panel
-    ],
+    origin: function(origin, callback) {
+      // Allow requests with no origin (mobile apps, Postman, curl, etc.)
+      if (!origin) return callback(null, true);
+      
+      if (allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        console.warn(`⚠️ Blocked by CORS: ${origin}`);
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+  res.json({ 
+    status: "OK", 
+    service: "GooglyPet Backend",
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || "development",
+    version: "1.0.0"
+  });
 });
 
-// Analytics routes
-app.use("/api/analytics", analyticsRouter);
+// API status endpoint
+app.get("/api/status", (req, res) => {
+  res.json({
+    service: "GooglyPet Backend API",
+    status: "operational",
+    baseUrl: "https://googlypet.onrender.com",
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || "development",
+    cors: {
+      allowedOrigins: allowedOrigins
+    }
+  });
+});
 
-// Admin Routes
+// Root route
+app.get("/", (req, res) => {
+  res.json({
+    message: "GooglyPet Backend API ✅",
+    version: "1.0.0",
+    environment: process.env.NODE_ENV || "development",
+    documentation: "/api/status"
+  });
+});
+
+// API base route
+app.get("/api", (req, res) => {
+  res.json({
+    message: "GooglyPet API is running ✅",
+    version: "1.0.0",
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      health: "/api/health",
+      status: "/api/status",
+      footer: "/api/footer/*",
+      admin: "/api/admin/*",
+      contact: "/api/contact",
+      deals: "/api/deals",
+      banners: "/api/banners",
+      about: "/api/about",
+      homePage: "/api/home-page",
+      servicesPage: "/api/services-page",
+      gallery: "/api/gallery"
+    }
+  });
+});
 
 // Send OTP for admin login
 app.post("/api/admin/send-otp", async (req, res) => {
   try {
-    const identifier = "admin"; // Fixed identifier for admin
+    const identifier = "admin";
 
     // Generate and store OTP
     const { otp } = generateAndStoreOTP(identifier);
 
-    // Send OTP via email using Resend
-    const adminEmail = "goooglypetboarding@gmail.com"; // Use your admin email directly
+    // Send OTP via email
+    const adminEmail = "goooglypetboarding@gmail.com";
 
-    // Compose OTP email
     await sendOTPEmail({
       to: adminEmail,
       subject: "Admin Login OTP",
@@ -259,10 +177,18 @@ app.post("/api/admin/send-otp", async (req, res) => {
       text: `Your OTP code is: ${otp}\nThis code will expire in 5 minutes.`
     });
 
-    return res.status(200).json({ message: "OTP sent successfully" });
+    console.log("✅ OTP sent successfully to:", adminEmail);
+    return res.status(200).json({ 
+      success: true,
+      message: "OTP sent successfully" 
+    });
   } catch (error) {
-    console.error("Error sending OTP email:", error);
-    return res.status(500).json({ message: "Failed to send OTP email" });
+    console.error("❌ Error sending OTP email:", error);
+    return res.status(500).json({ 
+      success: false,
+      message: "Failed to send OTP email",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined
+    });
   }
 });
 
@@ -273,11 +199,17 @@ app.post("/api/admin/login", async (req, res) => {
 
     // Validate input
     if (!password) {
-      return res.status(400).json({ message: "Password is required" });
+      return res.status(400).json({ 
+        success: false,
+        message: "Password is required" 
+      });
     }
 
     if (!otp) {
-      return res.status(400).json({ message: "OTP is required" });
+      return res.status(400).json({ 
+        success: false,
+        message: "OTP is required" 
+      });
     }
 
     // Verify password
@@ -285,7 +217,10 @@ app.post("/api/admin/login", async (req, res) => {
     const isPasswordMatch = await bcrypt.compare(password, storedHash);
 
     if (!isPasswordMatch) {
-      return res.status(401).json({ message: "Invalid password" });
+      return res.status(401).json({ 
+        success: false,
+        message: "Invalid password" 
+      });
     }
 
     // Verify OTP
@@ -293,23 +228,24 @@ app.post("/api/admin/login", async (req, res) => {
 
     if (!otpResult.valid) {
       return res.status(401).json({
+        success: false,
         message: otpResult.error,
         attemptsRemaining: otpResult.attemptsRemaining,
       });
     }
 
-    // Both password and OTP are valid, generate JWT token (expires in 30 minutes)
+    // Generate JWT token (expires in 30 minutes)
     const token = jwt.sign(
       {
         role: "admin",
         admin: true,
         iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor(Date.now() / 1000) + 30 * 60, // 30 minutes
+        exp: Math.floor(Date.now() / 1000) + 30 * 60,
       },
       process.env.SUPABASE_JWT_SECRET
     );
 
-    // Set as active session (invalidates any previous session)
+    // Set as active session
     setActiveSession(token);
 
     // Record login to database
@@ -321,18 +257,25 @@ app.post("/api/admin/login", async (req, res) => {
         userAgent: req.get("user-agent") || "Unknown",
       });
     } catch (loginHistoryError) {
-      console.error("Error recording login history:", loginHistoryError);
-      // Don't fail the login if history recording fails
+      console.error("⚠️ Error recording login history:", loginHistoryError);
     }
 
-    res.json({ token });
+    console.log("✅ Admin login successful");
+    res.json({ 
+      success: true,
+      token 
+    });
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Server error" });
+    console.error("❌ Login error:", error);
+    res.status(500).json({ 
+      success: false,
+      message: "Server error",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined
+    });
   }
 });
 
-// Get OTP status (for checking if OTP has been sent)
+// Get OTP status
 app.get("/api/admin/otp-status", async (req, res) => {
   try {
     const hasOTP = hasValidOTP("admin");
@@ -341,22 +284,28 @@ app.get("/api/admin/otp-status", async (req, res) => {
       const { getOTPRemainingTime } = await import("./utils/otp-manager.js");
       const remainingTime = getOTPRemainingTime("admin");
       res.json({
+        success: true,
         hasOTP: true,
         remainingTime,
       });
     } else {
       res.json({
+        success: true,
         hasOTP: false,
         remainingTime: 0,
       });
     }
   } catch (error) {
-    console.error("Error checking OTP status:", error);
-    res.status(500).json({ message: "Server error" });
+    console.error("❌ Error checking OTP status:", error);
+    res.status(500).json({ 
+      success: false,
+      message: "Server error" 
+    });
   }
 });
 
-app.post("/api/admin/logout", verifyAdmin, async (req, res) => {
+// Admin logout
+app.post("/api/admin/logout", verifySupabaseToken, async (req, res) => {
   try {
     const token = req.headers.authorization?.split(" ")[1];
 
@@ -366,46 +315,49 @@ app.post("/api/admin/logout", verifyAdmin, async (req, res) => {
         await recordAdminLogout(token);
       }
     } catch (logoutHistoryError) {
-      console.error("Error recording logout history:", logoutHistoryError);
-      // Don't fail the logout if history recording fails
+      console.error("⚠️ Error recording logout history:", logoutHistoryError);
     }
 
     clearActiveSession();
-    res.json({ message: "Logged out successfully" });
+    console.log("✅ Admin logout successful");
+    res.json({ 
+      success: true,
+      message: "Logged out successfully" 
+    });
   } catch (error) {
-    console.error("Logout error:", error);
-    res.status(500).json({ message: "Error during logout" });
+    console.error("❌ Logout error:", error);
+    res.status(500).json({ 
+      success: false,
+      message: "Error during logout" 
+    });
   }
 });
 
 // Verify token endpoint
-app.get("/api/admin/verify", verifyAdmin, (req, res) => {
+app.get("/api/admin/verify", verifySupabaseToken, (req, res) => {
   res.json({
+    success: true,
     message: "Token is valid",
     authenticated: true,
   });
 });
 
-// Contact form submission endpoint
+// Contact form submission
 app.post("/api/contact", async (req, res) => {
   try {
-    console.log("Received contact form submission:", req.body);
     const { name, email, subject, message } = req.body;
 
-    // Validate required fields (dogName/phone/service are optional)
+    // Validate required fields
     if (!name || !email || !subject || !message) {
-      console.log("Missing required fields");
       return res.status(400).json({
         success: false,
-        message:
-          "Please provide all required fields: name, email, subject, message",
+        message: "Please provide all required fields: name, email, subject, message",
       });
     }
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      console.log("Invalid email format:", email);
       return res.status(400).json({
         success: false,
         message: "Please provide a valid email address",
@@ -417,28 +369,21 @@ app.post("/api/contact", async (req, res) => {
     const errors = [];
 
     // Send email
-    console.log("Attempting to send email...");
     try {
-      // forward entire body so mailer can use optional fields
       emailResult = await sendEmail(req.body);
-      console.log("Email sent successfully:", emailResult);
+      console.log("✅ Email sent successfully");
     } catch (emailError) {
-      console.error("Error sending email:", emailError);
-      errors.push(
-        "Failed to send email: " + (emailError.message || emailError)
-      );
+      console.error("❌ Error sending email:", emailError);
+      errors.push("Failed to send email: " + (emailError.message || emailError));
     }
 
     // Save to database
-    console.log("Attempting to save to database...");
     try {
       dbResult = await saveContactSubmission(req.body);
-      console.log("Saved to database successfully:", dbResult);
+      console.log("✅ Saved to database successfully");
     } catch (dbError) {
-      console.error("Error saving to database:", dbError);
-      errors.push(
-        "Failed to save to database: " + (dbError.message || dbError)
-      );
+      console.error("❌ Error saving to database:", dbError);
+      errors.push("Failed to save to database: " + (dbError.message || dbError));
     }
 
     // Return response based on what succeeded
@@ -471,17 +416,17 @@ app.post("/api/contact", async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("General error:", error);
+    console.error("❌ Contact form error:", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
-      error: error.message || error,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 });
 
 // Admin: Get all contact submissions
-app.get("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
+app.get("/api/admin/contact-submissions", verifySupabaseToken, async (req, res) => {
   try {
     const { getContactSubmissions } = await import("./utils/contact-db.js");
     const submissions = await getContactSubmissions();
@@ -491,17 +436,17 @@ app.get("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
       count: submissions.length,
     });
   } catch (error) {
-    console.error("Error fetching submissions:", error);
+    console.error("❌ Error fetching submissions:", error);
     res.status(500).json({
       success: false,
       message: "Failed to fetch submissions",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 });
 
 // Admin: Update submission status
-app.put("/api/admin/contact-submissions/:id", verifyAdmin, async (req, res) => {
+app.put("/api/admin/contact-submissions/:id", verifySupabaseToken, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -522,43 +467,39 @@ app.put("/api/admin/contact-submissions/:id", verifyAdmin, async (req, res) => {
       data: updated,
     });
   } catch (error) {
-    console.error("Error updating submission:", error);
+    console.error("❌ Error updating submission:", error);
     res.status(500).json({
       success: false,
       message: "Failed to update submission",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 });
 
 // Admin: Delete a submission
-app.delete(
-  "/api/admin/contact-submissions/:id",
-  verifyAdmin,
-  async (req, res) => {
-    try {
-      const { id } = req.params;
-      const { deleteSubmission } = await import("./utils/contact-db.js");
+app.delete("/api/admin/contact-submissions/:id", verifySupabaseToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { deleteSubmission } = await import("./utils/contact-db.js");
 
-      await deleteSubmission(parseInt(id));
+    await deleteSubmission(parseInt(id));
 
-      res.json({
-        success: true,
-        message: "Submission deleted successfully",
-      });
-    } catch (error) {
-      console.error("Error deleting submission:", error);
-      res.status(500).json({
-        success: false,
-        message: "Failed to delete submission",
-        error: error.message,
-      });
-    }
+    res.json({
+      success: true,
+      message: "Submission deleted successfully",
+    });
+  } catch (error) {
+    console.error("❌ Error deleting submission:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete submission",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
-);
+});
 
 // Admin: Delete all submissions
-app.delete("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
+app.delete("/api/admin/contact-submissions", verifySupabaseToken, async (req, res) => {
   try {
     const { deleteAllSubmissions } = await import("./utils/contact-db.js");
     const deletedCount = await deleteAllSubmissions();
@@ -569,17 +510,17 @@ app.delete("/api/admin/contact-submissions", verifyAdmin, async (req, res) => {
       deletedCount,
     });
   } catch (error) {
-    console.error("Error deleting all submissions:", error);
+    console.error("❌ Error deleting all submissions:", error);
     res.status(500).json({
       success: false,
       message: "Failed to delete submissions",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 });
 
 // Admin: Cleanup expired submissions
-app.post("/api/admin/cleanup-submissions", verifyAdmin, async (req, res) => {
+app.post("/api/admin/cleanup-submissions", verifySupabaseToken, async (req, res) => {
   try {
     const { cleanupExpiredSubmissions } = await import("./utils/contact-db.js");
     const deletedCount = await cleanupExpiredSubmissions();
@@ -590,16 +531,21 @@ app.post("/api/admin/cleanup-submissions", verifyAdmin, async (req, res) => {
       deletedCount,
     });
   } catch (error) {
-    console.error("Error cleaning up submissions:", error);
+    console.error("❌ Error cleaning up submissions:", error);
     res.status(500).json({
       success: false,
       message: "Failed to cleanup submissions",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 });
 
-// Routes
+// Protect admin routes
+app.use("/api/admin", verifySupabaseToken);
+app.use("/api/dashboard", verifySupabaseToken);
+app.use("/api/settings", verifySupabaseToken);
+
+// Public routes
 app.use("/api/deals", dealsRouter);
 app.use("/api/banners", bannersRouter);
 app.use("/api/navbars", navbarsRouter);
@@ -613,15 +559,20 @@ app.use("/api/services-page", servicesPageRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/gallery/stats", galleryStatsRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/analytics", analyticsRouter);
 
-// Root route
-app.get('/', (req, res) => {
-  res.send('GooglyPet backend is running ✅');
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+    path: req.originalUrl
+  });
 });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error("❌ Error:", err.stack);
   res.status(500).json({
     success: false,
     message: "Internal server error",
@@ -631,27 +582,33 @@ app.use((err, req, res, next) => {
 
 // Start server
 app.listen(port, async () => {
-  console.log(`Server running on port ${port}`);
+  console.log(`🚀 Server running on port ${port}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
+  console.log(`🔒 CORS enabled for: ${allowedOrigins.join(", ")}`);
+  
   try {
     const { verifyConnection } = await import("./utils/mailer.js");
     await verifyConnection();
+    console.log("✅ Email service connected");
   } catch (error) {
-    console.error("Failed to verify email connection:", error);
+    console.error("❌ Failed to verify email connection:", error.message);
   }
 
-  // Initialize contact page tables on startup
+  // Initialize contact tables
   try {
     await initializeContactTables();
-    console.log("Contact tables initialized");
+    console.log("✅ Contact tables initialized");
   } catch (error) {
-    console.error("Failed to initialize contact tables:", error);
+    console.error("❌ Failed to initialize contact tables:", error.message);
   }
 
-  // Initialize home page tables on startup
+  // Initialize home page tables
   try {
     await initializeHomePageTables();
-    console.log("Home page tables initialized");
+    console.log("✅ Home page tables initialized");
   } catch (error) {
-    console.error("Failed to initialize home page tables:", error);
+    console.error("❌ Failed to initialize home page tables:", error.message);
   }
+  
+  console.log("✅ Server initialization complete!");
 });
