@@ -208,14 +208,10 @@ export default function Login() {
                 type="button"
                 onClick={handleSendOTP}
                 disabled={resendTimer > 0 || isSendingOTP}
-                className={`text-xs font-medium transition-colors ${
-                  isDark
-                    ? resendTimer > 0 || isSendingOTP
-                      ? "text-gray-600"
-                      : "text-accent-orange hover:text-orange-500"
-                    : resendTimer > 0 || isSendingOTP
-                    ? "text-gray-400"
-                    : "text-orange-600 hover:text-orange-700"
+                className={`text-xs font-medium transition-colors underline ${
+                  resendTimer > 0 || isSendingOTP
+                    ? "text-gray-400 cursor-not-allowed"
+                    : "text-primary-orange cursor-pointer"
                 } disabled:cursor-not-allowed`}
               >
                 {isSendingOTP
@@ -270,11 +266,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading || !otp || !password}
-            className={`w-full mt-4 py-3 rounded-lg shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center font-medium ${
-              isDark
-                ? "bg-gradient-to-r from-accent-orange to-orange-600 text-white hover:from-orange-600 hover:to-orange-700"
-                : "bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700"
-            }`}
+            className={`w-full mt-4 py-3 rounded-lg shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center font-medium bg-primary-orange text-white`}
           >
             {isLoading ? (
               <>
@@ -305,7 +297,6 @@ export default function Login() {
             )}
           </button>
         </form>
-
         <div
           className={`text-center text-xs mt-6 ${
             isDark ? "text-gray-500" : "text-gray-400"
