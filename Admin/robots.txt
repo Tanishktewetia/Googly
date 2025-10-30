@@ -1,0 +1,5 @@
+# robots.txt for Googly Admin Panel
+User-agent: *
+Disallow: /
+
+# Block all admin routes from search engines
