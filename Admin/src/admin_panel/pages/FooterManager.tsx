@@ -1,3 +1,5 @@
+// API base URL setup
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 import React, { useState, useEffect } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { Edit2, Save, X, Plus, Trash2, Eye, EyeOff } from 'lucide-react'
@@ -97,11 +99,11 @@ export default function FooterManager() {
       const headers = { 'Authorization': `Bearer ${adminToken}` }
 
       const [socialRes, servicesRes, contactRes, legalRes, barRes] = await Promise.all([
-  fetch(`${import.meta.env.VITE_API_URL}/api/footer/admin/social-links`, { headers }),
-        fetch('http://localhost:5002/api/footer/admin/services', { headers }),
-        fetch('http://localhost:5002/api/footer/contact-info'),
-        fetch('http://localhost:5002/api/footer/admin/legal-pages', { headers }),
-        fetch('http://localhost:5002/api/footer/admin/bottom-bar', { headers })
+        fetch(`${API_BASE_URL}/api/footer/admin/social-links`, { headers }),
+        fetch(`${API_BASE_URL}/api/footer/admin/services`, { headers }),
+        fetch(`${API_BASE_URL}/api/footer/contact-info`),
+        fetch(`${API_BASE_URL}/api/footer/admin/legal-pages`, { headers }),
+        fetch(`${API_BASE_URL}/api/footer/admin/bottom-bar`, { headers })
       ])
 
       if (socialRes.ok) setSocialLinks(await socialRes.json())
@@ -123,7 +125,7 @@ export default function FooterManager() {
   const handleUpdateSocialLink = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const response = await fetch(`http://localhost:5002/api/footer/admin/social-links/${editingSocialId}`, {
+  const response = await fetch(`${API_BASE_URL}/api/footer/admin/social-links/${editingSocialId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -144,7 +146,7 @@ export default function FooterManager() {
   const handleDeleteSocialLink = async (id: number) => {
     // Note: Delete via update is_active to false
     try {
-      await fetch(`http://localhost:5002/api/footer/admin/social-links/${id}`, {
+  await fetch(`${API_BASE_URL}/api/footer/admin/social-links/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -162,7 +164,7 @@ export default function FooterManager() {
   const handleUpdateService = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const response = await fetch(`http://localhost:5002/api/footer/admin/services/${editingServiceId}`, {
+  const response = await fetch(`${API_BASE_URL}/api/footer/admin/services/${editingServiceId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -202,7 +204,7 @@ export default function FooterManager() {
 
   const handleDeleteService = async (id: number) => {
     try {
-      await fetch(`http://localhost:5002/api/footer/admin/services/${id}`, {
+  await fetch(`${API_BASE_URL}/api/footer/admin/services/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${adminToken}` }
       })

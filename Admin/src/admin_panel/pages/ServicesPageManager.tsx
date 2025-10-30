@@ -30,8 +30,9 @@ interface PremiumAddon {
   order_position: number
 }
 
-const API_URL = 'http://localhost:5002/api/services-page'
-const HOME_API_URL = 'http://localhost:5002/api/home-page'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
+const API_URL = `${API_BASE_URL}/api/services-page`;
+const HOME_API_URL = `${API_BASE_URL}/api/home-page`;
 
 export default function ServicesPageManager() {
   const { isDark } = useTheme()

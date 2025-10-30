@@ -1,3 +1,5 @@
+// API base URL setup
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 import React, { useState, useEffect } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { Edit2, Trash2, Save, X } from 'lucide-react'
@@ -44,7 +46,7 @@ export default function DealsManager() {
   const fetchDeals = async () => {
     try {
       setLoading(true)
-  const response = await fetch(`${import.meta.env.VITE_API_URL}/api/deals/admin/all`, {
+      const response = await fetch(`${API_BASE_URL}/api/deals/admin/all`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
         }
@@ -104,7 +106,7 @@ export default function DealsManager() {
         throw new Error('Admin token not found. Please login again.')
       }
       
-      const endpoint = `http://localhost:5002/api/deals/admin/update/${editingId}`
+  const endpoint = `${API_BASE_URL}/api/deals/admin/update/${editingId}`
       
       const payload = {
         title: formData.title,
@@ -166,7 +168,7 @@ export default function DealsManager() {
     if (!confirm('Are you sure you want to delete this deal?')) return
 
     try {
-      const response = await fetch(`http://localhost:5002/api/deals/admin/delete/${id}`, {
+  const response = await fetch(`${API_BASE_URL}/api/deals/admin/delete/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`

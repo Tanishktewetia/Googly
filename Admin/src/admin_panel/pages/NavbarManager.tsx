@@ -1,3 +1,5 @@
+// API base URL setup
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 import React, { useState, useEffect } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { Edit2, Save, X, Eye, EyeOff } from 'lucide-react'
@@ -28,7 +30,7 @@ export default function NavbarManager() {
   const fetchConfigs = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/navbars/admin/all', {
+  const response = await fetch(`${API_BASE_URL}/api/navbars/admin/all`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
         }
@@ -69,7 +71,7 @@ export default function NavbarManager() {
         throw new Error('Phone number is required')
       }
 
-      const endpoint = `http://localhost:5002/api/navbars/admin/update/${editingId}`
+  const endpoint = `${API_BASE_URL}/api/navbars/admin/update/${editingId}`
 
       const payload = {
         phone_number: formData.phone_number,

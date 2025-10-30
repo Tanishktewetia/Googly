@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react'
+// API base URL setup
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 import { useTheme } from '../contexts/ThemeContext'
 import { Edit2, Save, X, Eye, EyeOff, MessageCircle } from 'lucide-react'
 
@@ -28,7 +30,7 @@ export default function WhatsappManager() {
   const fetchConfigs = async () => {
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:5002/api/whatsapps/admin/all', {
+      const response = await fetch(`${API_BASE_URL}/api/whatsapps/admin/all`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
         }
@@ -69,38 +71,40 @@ export default function WhatsappManager() {
         throw new Error('WhatsApp link is required')
       }
 
-      const endpoint = `http://localhost:5002/api/whatsapps/admin/update/${editingId}`
+      const endpoint = editingId
+        ? `${API_BASE_URL}/api/whatsapps/admin/update/${editingId}`
+        : `${API_BASE_URL}/api/whatsapps/admin/create`;
 
       const payload = {
         whatsapp_link: formData.whatsapp_link,
         is_active: formData.is_active,
-      }
+      };
 
-      console.log('📤 Sending update request to:', endpoint)
-      console.log('📦 Payload:', JSON.stringify(payload, null, 2))
+      console.log('📤 Sending update request to:', endpoint);
+      console.log('📦 Payload:', JSON.stringify(payload, null, 2));
 
       const response = await fetch(endpoint, {
-        method: 'PUT',
+        method: editingId ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${adminToken}`
         },
         body: JSON.stringify(payload)
-      })
+      });
 
-      const responseData = await response.json()
+      const responseData = await response.json();
 
       if (!response.ok) {
-        throw new Error(responseData.message || `Failed to update whatsapp config: ${response.status}`)
+        throw new Error(responseData.message || `Failed to update whatsapp config: ${response.status}`);
       }
 
-      console.log('✅ WhatsApp config updated successfully')
-      await fetchConfigs()
-      resetForm()
+      console.log('✅ WhatsApp config updated successfully');
+      await fetchConfigs();
+      resetForm();
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : 'An error occurred'
-      console.error('❌ Error updating whatsapp config:', errorMsg)
-      setError(errorMsg)
+      const errorMsg = err instanceof Error ? err.message : 'An error occurred';
+      console.error('❌ Error updating whatsapp config:', errorMsg);
+      setError(errorMsg);
     }
   }
 
@@ -108,9 +112,9 @@ export default function WhatsappManager() {
     setFormData({
       whatsapp_link: config.whatsapp_link,
       is_active: config.is_active,
-    })
-    setEditingId(config.id)
-  }
+    });
+    setEditingId(config.id);
+  } 
 
   const resetForm = () => {
     setFormData({

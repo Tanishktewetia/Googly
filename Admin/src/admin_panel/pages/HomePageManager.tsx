@@ -58,7 +58,8 @@ interface HomePageManagerProps {
   page?: string
 }
 
-const API_URL = 'http://localhost:5002/api/home-page'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
+const API_URL = `${API_BASE_URL}/api/home-page`;
 
 export default function HomePageManager({ page }: HomePageManagerProps) {
   const { isDark } = useTheme()
