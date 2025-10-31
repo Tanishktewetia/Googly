@@ -1,0 +1,58 @@
+# Robots.txt for GooglyPet - Pet Boarding & Services
+# https://www.googlypet.in
+
+# Allow all good bots
+User-agent: *
+Allow: /
+
+# Block admin panel from search engines (IMPORTANT!)
+Disallow: /admin
+Disallow: /login
+Disallow: /dashboard
+
+# Block API endpoints (no need to index these)
+Disallow: /api/
+
+# Block common technical files
+Disallow: /*.json$
+Disallow: /*.xml$ 
+Disallow: /_next/
+Disallow: /static/
+
+# Block search/filter result pages if they exist
+Disallow: /*?*search=
+Disallow: /*?*filter=
+Disallow: /*?*sort=
+
+# Specific bot rules
+# Google
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Bing
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Block bad bots (optional but recommended)
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+# Sitemaps (User-facing site only, NOT admin!)
+Sitemap: https://www.googlypet.in/sitemap.xml
+
+# Crawl delay for politeness (optional)
+# Crawl-delay: 1
+

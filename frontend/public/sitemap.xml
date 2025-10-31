@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+  
+  <!-- Homepage -->
+  <url>
+    <loc>https://www.googlypet.in/</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>1.0</priority>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://www.googlypet.in/favicon.png</image:loc>
+      <image:title>GooglyPet Favicon PNG</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.googlypet.in/favicon.ico</image:loc>
+      <image:title>GooglyPet Favicon ICO</image:title>
+    </image:image>
+  </url>
+  
+  <!-- Services (High priority - main business page) -->
+  <url>
+    <loc>https://www.googlypet.in/services</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  
+  <!-- About -->
+  <url>
+    <loc>https://www.googlypet.in/about</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  
+  <!-- Contact -->
+  <url>
+    <loc>https://www.googlypet.in/contact</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  
+  <!-- Deals & Offers (Time-sensitive) -->
+  <url>
+    <loc>https://www.googlypet.in/deals</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  
+  <!-- Gallery -->
+  <url>
+    <loc>https://www.googlypet.in/gallery</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  
+  <!-- Testimonials -->
+  <url>
+    <loc>https://www.googlypet.in/testimonials</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.6</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  
+  <!-- Legal Pages (Low priority) -->
+  <url>
+    <loc>https://www.googlypet.in/privacy</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.3</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+  
+  <url>
+    <loc>https://www.googlypet.in/terms</loc>
+    <lastmod>2025-10-31</lastmod>
+    <priority>0.3</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+  
+</urlset>
