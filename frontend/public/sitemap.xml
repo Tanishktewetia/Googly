@@ -12,8 +12,8 @@
     <priority>1.0</priority>
     <changefreq>daily</changefreq>
     <image:image>
-      <image:loc>https://www.googlypet.in/favicon.png</image:loc>
-      <image:title>GooglyPet Favicon PNG</image:title>
+      <image:loc>https://www.googlypet.in/android-chrome-512x512.png</image:loc>
+      <image:title>GooglyPet Icon 512x512</image:title>
     </image:image>
     <image:image>
       <image:loc>https://www.googlypet.in/favicon.ico</image:loc>
