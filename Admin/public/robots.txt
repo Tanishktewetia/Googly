@@ -1,0 +1,5 @@
+# Admin Panel - Block all search engines
+User-agent: *
+Disallow: /
+
+# No sitemap for admin panel
