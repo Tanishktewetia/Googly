@@ -21,13 +21,6 @@ Disallow: /static/
 # Allow crawling of favicons and web app assets
 Allow: /favicon.ico
 Allow: /apple-touch-icon.png
-Allow: /apple-touch-icon-57x57.png
-Allow: /apple-touch-icon-60x60.png
-Allow: /apple-touch-icon-72x72.png
-Allow: /apple-touch-icon-76x76.png
-Allow: /apple-touch-icon-114x114.png
-Allow: /apple-touch-icon-120x120.png
-Allow: /apple-touch-icon-144x144.png
 Allow: /apple-touch-icon-152x152.png
 Allow: /apple-touch-icon-180x180.png
 Allow: /android-chrome-192x192.png
