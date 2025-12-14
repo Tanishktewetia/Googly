@@ -1,0 +1,88 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useState } from "react";
+import { X, Sparkles, Tag, Clock } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+export function DealsPopup({ onNavigate }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [deal, setDeal] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    useEffect(() => {
+        // Fetch deals from backend
+        const fetchDeal = async () => {
+            try {
+                const API_URL = import.meta.env?.VITE_API_URL || "https://googlypet.onrender.com";
+                console.log('🔍 DealsPopup: Starting fetch from ' + API_URL + '/api/deals');
+                setLoading(true);
+                setError(null);
+                const response = await fetch(`${API_URL}/api/deals`);
+                console.log('✅ DealsPopup: Fetch response status:', response.status);
+                if (response.ok) {
+                    const deals = await response.json();
+                    console.log('📦 DealsPopup: Received deals:', deals);
+                    if (deals.length > 0) {
+                        // Filter to active deals only
+                        const activeDeal = deals.find((d) => d.is_active) || deals[0];
+                        console.log('🎯 DealsPopup: Using deal:', activeDeal);
+                        setDeal(activeDeal);
+                    }
+                    else {
+                        console.warn('⚠️ DealsPopup: No deals found in database');
+                        setError('No deals available in database');
+                    }
+                }
+                else {
+                    console.error('❌ DealsPopup: Response not ok, status:', response.status);
+                    setError(`Failed to fetch deals: ${response.status} ${response.statusText}`);
+                }
+            }
+            catch (error) {
+                console.error('❌ DealsPopup: Fetch error:', error);
+                if (error instanceof Error) {
+                    setError(`Failed to fetch deals: ${error.message}`);
+                    console.error('Error details:', error);
+                }
+                else {
+                    setError('Failed to fetch deals: Unknown error');
+                }
+            }
+            finally {
+                setLoading(false);
+            }
+        };
+        fetchDeal();
+    }, []);
+    useEffect(() => {
+        // Check if user has already seen the popup in this session
+        const hasSeenPopup = sessionStorage.getItem("dealsPopupSeen");
+        console.log('📋 DealsPopup: Session check - hasSeenPopup:', hasSeenPopup, 'deal exists:', !!deal);
+        if (!hasSeenPopup && deal) {
+            console.log('⏱️ DealsPopup: Setting 5 second timer before showing popup...');
+            // Show popup after 5 seconds
+            const timer = setTimeout(() => {
+                console.log('🎉 DealsPopup: Timer fired, opening popup');
+                setIsOpen(true);
+                sessionStorage.setItem("dealsPopupSeen", "true");
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+        else if (hasSeenPopup) {
+            console.log('ℹ️ DealsPopup: User already saw popup in this session');
+        }
+    }, [deal]);
+    const handleClose = () => {
+        setIsOpen(false);
+    };
+    const handleBookNow = () => {
+        setIsOpen(false);
+        // Navigate to contact page and scroll to the contact form (same as Schedule Your Visit)
+        onNavigate({ page: "contact", section: "contact-forms" });
+    };
+    if (loading || !deal) {
+        console.log('🔲 DealsPopup: Returning null - loading:', loading, 'deal:', !!deal, 'error:', error);
+        return null;
+    }
+    return (_jsx(Dialog, { open: isOpen, onOpenChange: setIsOpen, children: _jsxs(DialogContent, { className: "max-w-md sm:max-w-lg md:max-w-xl p-0 border-0 bg-transparent overflow-hidden", children: [_jsx(DialogTitle, { className: "sr-only", children: deal.title }), _jsx(DialogDescription, { className: "sr-only", children: deal.main_text }), _jsx("button", { onClick: handleClose, className: "absolute right-4 top-4 z-50 rounded-full bg-background/80 backdrop-blur-sm p-2 hover:bg-background transition-colors border border-border", children: _jsx(X, { className: "w-4 h-4" }) }), _jsxs("div", { className: "relative bg-gradient-to-br from-violet-900/95 via-purple-900/95 to-fuchsia-900/95 backdrop-blur-xl rounded-3xl border border-violet-500/30 shadow-2xl overflow-hidden", children: [_jsx("div", { className: "absolute inset-0 bg-gradient-to-r from-violet-600/20 via-purple-600/20 to-fuchsia-600/20 animate-pulse" }), _jsxs("div", { className: "relative z-10 p-8 md:p-10", children: [_jsxs("div", { className: "text-center mb-6", children: [_jsxs(Badge, { className: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30 mb-4 px-4 py-1.5", children: [_jsx(Sparkles, { className: "w-4 h-4 mr-2" }), "Limited Time Offer"] }), _jsx("h2", { className: "text-3xl md:text-4xl font-bold text-white mb-3", children: "Special Deal Alert! \uD83C\uDF89" }), _jsxs("div", { className: "inline-flex items-center gap-2 text-yellow-300 mb-4", children: [_jsx(Clock, { className: "w-5 h-5" }), _jsx("span", { className: "text-sm font-medium", children: "Offer ends soon!" })] })] }), _jsxs("div", { className: "bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/20", children: [_jsxs("div", { className: "flex items-center gap-3 mb-4", children: [_jsx("div", { className: "w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center", children: _jsx(Tag, { className: "w-6 h-6 text-white" }) }), _jsxs("div", { children: [_jsx("h3", { className: "text-xl font-bold text-white", children: deal.title }), _jsx("p", { className: "text-sm text-white/80", children: deal.description })] })] }), _jsxs("div", { className: "text-center py-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl border border-yellow-500/30 mb-4", children: [_jsxs("div", { className: "text-5xl md:text-6xl font-bold text-yellow-300 mb-2", children: [deal.discount_percentage, "% OFF"] }), _jsx("p", { className: "text-white/90 text-sm", children: deal.main_text })] }), _jsx("ul", { className: "space-y-2 text-white/90 text-sm", children: deal.items?.map((item, idx) => (_jsxs("li", { className: "flex items-center gap-2", children: [_jsx("div", { className: "w-1.5 h-1.5 bg-yellow-400 rounded-full" }), item.text] }, idx))) })] }), _jsxs("div", { className: "flex flex-col sm:flex-row gap-3", children: [_jsx(Button, { onClick: handleBookNow, className: "flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-semibold py-6 rounded-xl shadow-lg", children: deal.cta_text }), _jsx(Button, { onClick: handleClose, variant: "outline", className: "sm:w-auto bg-white/10 hover:bg-white/20 text-white border-white/30 hover:border-white/50 py-6 rounded-xl backdrop-blur-sm", children: "Maybe Later" })] }), _jsx("p", { className: "text-center text-xs text-white/60 mt-4", children: deal.footer_text })] }), _jsx("div", { className: "absolute top-0 right-0 w-32 h-32 bg-yellow-500/20 rounded-full blur-3xl" }), _jsx("div", { className: "absolute bottom-0 left-0 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl" })] })] }) }));
+}

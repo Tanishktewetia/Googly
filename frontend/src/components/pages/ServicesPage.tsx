@@ -82,10 +82,8 @@ const iconMap: Record<string, any> = {
 
 const getIcon = (iconName?: string) => iconMap[iconName || "Shield"] || Shield;
 
-const API_URL = "https://googlypet.onrender.com/api/home-page";
-const SERVICES_API_URL = "https://googlypet.onrender.com/api/services-page";
-
-interface Stat {
+const API_URL = (import.meta as any).env?.VITE_API_URL ? `${(import.meta as any).env?.VITE_API_URL}/api/home-page` : "https://googlypet.onrender.com/api/home-page";
+  const SERVICES_API_URL = (import.meta as any).env?.VITE_API_URL ? `${(import.meta as any).env?.VITE_API_URL}/api/services-page` : "https://googlypet.onrender.com/api/services-page";interface Stat {
   id: number;
   stat_value: string;
   stat_label: string;

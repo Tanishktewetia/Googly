@@ -4,8 +4,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+const API_URL = (import.meta as any).env?.VITE_API_URL || 'https://googlypet.onrender.com';
+
 // Log page view to backend
-fetch('https://googlypet.onrender.com/api/analytics/view', {
+fetch(`${API_URL}/api/analytics/view`, {
 	method: 'POST',
 	headers: { 'Content-Type': 'application/json' },
 	body: JSON.stringify({

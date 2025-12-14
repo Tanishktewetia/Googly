@@ -41,10 +41,8 @@ interface GalleryPageProps {
   onNavigate: (page: PageType) => void;
 }
 
-const API_URL = "https://googlypet.onrender.com/api/gallery/items";
-const STATS_API_URL = "https://googlypet.onrender.com/api/gallery/stats";
-
-const getIconComponent = (iconName: string) => {
+const API_URL = (import.meta as any).env?.VITE_API_URL ? `${(import.meta as any).env?.VITE_API_URL}/api/gallery/items` : "https://googlypet.onrender.com/api/gallery/items";
+  const STATS_API_URL = (import.meta as any).env?.VITE_API_URL ? `${(import.meta as any).env?.VITE_API_URL}/api/gallery/stats` : "https://googlypet.onrender.com/api/gallery/stats";const getIconComponent = (iconName: string) => {
   const icons: { [key: string]: typeof Camera } = {
     Camera,
     Play,

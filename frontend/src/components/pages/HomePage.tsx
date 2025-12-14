@@ -93,7 +93,7 @@ interface Membership {
   features?: Array<{ feature_text: string }>;
 }
 
-const API_URL = "https://googlypet.onrender.com/api/home-page";
+const API_URL = (import.meta as any).env?.VITE_API_URL ? `${(import.meta as any).env?.VITE_API_URL}/api/home-page` : "https://googlypet.onrender.com/api/home-page";
 
 // Icon mapping
 const iconMap: Record<string, any> = {

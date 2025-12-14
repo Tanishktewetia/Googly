@@ -14,8 +14,9 @@ export function WhatsAppFloat() {
     // Fetch whatsapp config from API
     const fetchWhatsappConfig = async () => {
       try {
+        const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
         setLoading(true)
-  const response = await fetch("https://googlypet.onrender.com/api/whatsapps")
+  const response = await fetch(`${API_URL}/api/whatsapps`)
         if (response.ok) {
           const data = await response.json()
           if (data && data.is_active) {

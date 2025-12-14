@@ -150,13 +150,14 @@ ${formData.message || "None provided"}`
           : undefined,
       };
 
+      const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
       console.log(
-        "📤 Sending form submission to https://googlypet.onrender.com/api/contact"
+        "📤 Sending form submission to " + API_URL + "/api/contact"
       );
       console.log("📦 Payload:", payload);
 
       const response = await fetch(
-        "https://googlypet.onrender.com/api/contact",
+        `${API_URL}/api/contact`,
         {
           method: "POST",
           headers: {
@@ -314,12 +315,13 @@ ${formData.message || "None provided"}`
   // Fetch data from backend
   useEffect(() => {
     const fetchContactData = async () => {
+      const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
       setDataLoading(true);
       try {
         // Fetch contact methods
         console.log("📡 Fetching contact methods...");
         const methodsRes = await fetch(
-          "https://googlypet.onrender.com/api/contact/methods"
+          `${API_URL}/api/contact/methods`
         );
         if (methodsRes.ok) {
           const responseData = await methodsRes.json();
@@ -358,7 +360,7 @@ ${formData.message || "None provided"}`
         // Fetch hours
         console.log("📡 Fetching hours...");
         const hoursRes = await fetch(
-          "https://googlypet.onrender.com/api/contact/hours"
+          `${API_URL}/api/contact/hours`
         );
         if (hoursRes.ok) {
           const responseData = await hoursRes.json();
@@ -380,7 +382,7 @@ ${formData.message || "None provided"}`
         // Fetch FAQs
         console.log("📡 Fetching FAQs...");
         const faqsRes = await fetch(
-          "https://googlypet.onrender.com/api/contact/faq"
+          `${API_URL}/api/contact/faq`
         );
         if (faqsRes.ok) {
           const responseData = await faqsRes.json();
@@ -395,13 +397,18 @@ ${formData.message || "None provided"}`
         // Fetch quick facts
         console.log("📡 Fetching quick facts...");
         const factsRes = await fetch(
-          "https://googlypet.onrender.com/api/contact/quick-facts"
+          `${API_URL}/api/contact/quick-facts`
         );
         if (factsRes.ok) {
           const responseData = await factsRes.json();
           const factsData = responseData.data || responseData;
           console.log("✅ Quick facts fetched:", factsData);
-          setQuickFacts(factsData);
+          // Transform API response to match component interface
+          const transformedFacts = factsData.map((f: any) => ({
+            id: f.id,
+            fact: f.fact_text || f.fact || "",
+          }));
+          setQuickFacts(transformedFacts);
         } else {
           console.warn("Failed to fetch quick facts, using fallback");
           setQuickFacts(fallbackQuickFacts);
@@ -410,7 +417,7 @@ ${formData.message || "None provided"}`
         // Fetch location info
         console.log("📡 Fetching location info...");
         const mapRes = await fetch(
-          "https://googlypet.onrender.com/api/contact/location"
+          `${API_URL}/api/contact/location`
         );
         if (mapRes.ok) {
           const responseData = await mapRes.json();

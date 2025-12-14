@@ -84,12 +84,13 @@ export function Footer({ onNavigate }: FooterProps) {
   const fetchFooterData = async () => {
     try {
       setLoading(true);
+      const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
       
       const [socialRes, servicesRes, contactRes, bottomBarRes] = await Promise.all([
-  fetch("https://googlypet.onrender.com/api/footer/social-links").catch(() => null),
-  fetch("https://googlypet.onrender.com/api/footer/services").catch(() => null),
-  fetch("https://googlypet.onrender.com/api/footer/contact-info").catch(() => null),
-  fetch("https://googlypet.onrender.com/api/footer/bottom-bar").catch(() => null)
+  fetch(`${API_URL}/api/footer/social-links`).catch(() => null),
+  fetch(`${API_URL}/api/footer/services`).catch(() => null),
+  fetch(`${API_URL}/api/footer/contact-info`).catch(() => null),
+  fetch(`${API_URL}/api/footer/bottom-bar`).catch(() => null)
       ]);
 
       // Fetch social links

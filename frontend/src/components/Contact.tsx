@@ -36,7 +36,8 @@ export function Contact() {
         submittedAt: new Date().toISOString(),
       };
 
-  const response = await fetch('https://googlypet.onrender.com/api/contact', {
+      const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
+  const response = await fetch(`${API_URL}/api/contact`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

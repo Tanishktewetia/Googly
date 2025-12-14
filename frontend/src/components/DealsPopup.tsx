@@ -34,11 +34,12 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
     // Fetch deals from backend
     const fetchDeal = async () => {
       try {
-  console.log('🔍 DealsPopup: Starting fetch from https://googlypet.onrender.com/api/deals');
+        const API_URL = (import.meta as any).env?.VITE_API_URL || "https://googlypet.onrender.com";
+  console.log('🔍 DealsPopup: Starting fetch from ' + API_URL + '/api/deals');
         setLoading(true);
         setError(null);
 
-  const response = await fetch('https://googlypet.onrender.com/api/deals');
+  const response = await fetch(`${API_URL}/api/deals`);
         console.log('✅ DealsPopup: Fetch response status:', response.status);
 
         if (response.ok) {
