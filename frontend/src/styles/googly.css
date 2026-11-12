@@ -796,6 +796,7 @@ body {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--gp-ink-2);
+  white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
@@ -921,12 +922,22 @@ body {
     display: none;
   }
 }
-@media (min-width: 900px) and (max-width: 1100px) {
-  .gp-header__phone span {
+@media (min-width: 900px) and (max-width: 1180px) {
+  .gp-header__inner {
+    gap: 12px;
+  }
+  .gp-header__actions {
+    gap: 10px;
+  }
+  .gp-header__phone span:not(.gp-header__phone-icon) {
     display: none;
   }
+  .gp-nav {
+    gap: 0;
+  }
   .gp-nav__link {
-    padding: 10px 10px;
+    padding: 9px 9px;
+    font-size: 0.9rem;
   }
 }
 
