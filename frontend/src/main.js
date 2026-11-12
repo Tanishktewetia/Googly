@@ -3,6 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './styles/googly.css';
 const API_URL = import.meta.env?.VITE_API_URL || 'https://googlypet.onrender.com';
 // Log page view to backend
 fetch(`${API_URL}/api/analytics/view`, {

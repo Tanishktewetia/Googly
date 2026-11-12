@@ -9,11 +9,9 @@ import {
   Grid,
   Award,
   TrendingUp,
+  BadgeCheck,
+  ArrowRight,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Progress } from "../ui/progress";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
 import { Helmet } from "react-helmet";
@@ -232,22 +230,19 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div className="min-h-screen pt-8" data-section="reviews-top">
+      <div data-section="reviews-top">
         {/* Hero Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <Badge className="bg-violet-500/20 text-violet-400 border-violet-500/30 mb-6">
-                <Star className="w-4 h-4 mr-2" />
+        <section className="gp-page-hero">
+          <div className="gp-container">
+            <div className="gp-page-hero__head">
+              <span className="gp-eyebrow gp-reveal">
+                <Star style={{ fill: "currentColor" }} />
                 Customer Reviews
-              </Badge>
-              <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6">
-                What Our
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent block">
-                  Families Say
-                </span>
+              </span>
+              <h1 className="gp-h1 gp-reveal gp-reveal--2">
+                What Our <span className="gp-scribble">Families Say</span>
               </h1>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              <p className="gp-lead gp-reveal gp-reveal--3">
                 Don't just take our word for it. Here's what the families who
                 trust us with their beloved pets have to say about their
                 googlypet experience.
@@ -257,274 +252,218 @@ export function TestimonialsPage({ onNavigate }: TestimonialsPageProps) {
         </section>
 
         {/* Featured Testimonial */}
-        <section className="py-20">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                Featured
-                <span className="bg-gradient-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent">
-                  {" "}
-                  Review
-                </span>
-              </h2>
-            </div>
-
-            <Card className="overflow-hidden border-0 shadow-2xl bg-card/50 backdrop-blur-sm">
-              <div className="grid md:grid-cols-2 gap-0">
-                {/* Image */}
-                <div className="relative h-64 md:h-auto">
-                  <ImageWithFallback
-                    src={currentTestimonial.image}
-                    alt={`${currentTestimonial.dogName}`}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                  {currentTestimonial.featured && (
-                    <div className="absolute top-4 left-4">
-                      <Badge className="bg-yellow-500/90 text-white border-0">
-                        <Award className="w-3 h-3 mr-1" />
-                        Featured
-                      </Badge>
-                    </div>
+        <section className="gp-section--tight" style={{ paddingTop: 0 }}>
+          <div className="gp-container" style={{ maxWidth: 1080 }}>
+            <div className="gp-card gp-feature-review" style={{ boxShadow: "var(--gp-shadow-lg)" }}>
+              {/* Image */}
+              <div className="gp-feature-review__media">
+                <ImageWithFallback
+                  key={currentTestimonial.id}
+                  src={currentTestimonial.image}
+                  alt={`${currentTestimonial.dogName}`}
+                />
+                <div className="gp-feature-review__badges">
+                  {currentTestimonial.featured ? (
+                    <span className="gp-pill gp-pill--sun">
+                      <Award />
+                      Featured
+                    </span>
+                  ) : (
+                    <span />
                   )}
                   {currentTestimonial.verified && (
-                    <div className="absolute top-4 right-4">
-                      <Badge className="bg-green-500/90 text-white border-0">
-                        Verified
-                      </Badge>
-                    </div>
+                    <span className="gp-pill gp-pill--leaf" style={{ background: "#fff" }}>
+                      <BadgeCheck />
+                      Verified
+                    </span>
                   )}
                 </div>
-
-                {/* Content */}
-                <CardContent className="p-8 md:p-12 flex flex-col justify-center">
-                  <div className="mb-6">
-                    <Quote className="w-10 h-10 text-primary mb-4" />
-                    <p className="text-xl text-foreground leading-relaxed mb-6">
-                      "{currentTestimonial.text}"
-                    </p>
-
-                    {/* Highlight */}
-                    <div className="inline-flex items-center gap-2 bg-primary/10 rounded-full px-4 py-2 mb-6">
-                      <Heart className="w-4 h-4 text-primary" />
-                      <span className="text-sm text-primary font-medium">
-                        {currentTestimonial.highlight}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-semibold text-foreground mb-1">
-                        {currentTestimonial.name}
-                      </div>
-                      <div className="text-sm text-muted-foreground mb-1">
-                        {currentTestimonial.dogName} •{" "}
-                        {currentTestimonial.dogBreed}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {currentTestimonial.location}
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="flex items-center gap-1 mb-1">
-                        {[...Array(currentTestimonial.rating)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className="w-4 h-4 text-yellow-500 fill-current"
-                          />
-                        ))}
-                      </div>
-                      <div className="text-xs text-muted-foreground capitalize">
-                        {currentTestimonial.service} Service
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
               </div>
-            </Card>
+
+              {/* Content */}
+              <div className="gp-feature-review__body">
+                <div className="gp-row" style={{ justifyContent: "space-between" }}>
+                  <div className="gp-stars" aria-label={`${currentTestimonial.rating} out of 5 stars`}>
+                    {[...Array(currentTestimonial.rating)].map((_, i) => (
+                      <Star key={i} />
+                    ))}
+                  </div>
+                  <span className="gp-pill" style={{ textTransform: "capitalize" }}>
+                    {currentTestimonial.service} Service
+                  </span>
+                </div>
+
+                <blockquote className="gp-feature-review__quote" style={{ margin: 0 }}>
+                  “{currentTestimonial.text}”
+                </blockquote>
+
+                <span className="gp-pill gp-pill--orange" style={{ alignSelf: "flex-start" }}>
+                  <Heart />
+                  {currentTestimonial.highlight}
+                </span>
+
+                <div className="gp-person">
+                  <span className="gp-person__avatar">{currentTestimonial.dogName.charAt(0)}</span>
+                  <div>
+                    <div className="gp-person__name">{currentTestimonial.name}</div>
+                    <div className="gp-person__role">
+                      {currentTestimonial.dogName} • {currentTestimonial.dogBreed} · {currentTestimonial.location}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Navigation */}
-            <div className="flex items-center justify-center gap-4 mt-8">
-              <Button
-                onClick={prevTestimonial}
-                variant="outline"
-                size="icon"
-                className="rounded-full border-primary/30 hover:border-primary"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-
-              <div className="flex gap-2">
+            <div className="gp-carousel-nav">
+              <button type="button" onClick={prevTestimonial} className="gp-icon-btn" aria-label="Previous review">
+                <ChevronLeft />
+              </button>
+              <div className="gp-dots">
                 {testimonials.slice(0, 5).map((_, index) => (
                   <button
+                    type="button"
                     key={index}
                     onClick={() => setCurrentIndex(index)}
-                    className={`w-3 h-3 rounded-full transition-colors ${
-                      index === currentIndex ? "bg-primary" : "bg-muted"
-                    }`}
+                    className="gp-dot"
+                    aria-label={`Show review ${index + 1}`}
+                    aria-current={index === currentIndex ? "true" : undefined}
                   />
                 ))}
               </div>
-
-              <Button
-                onClick={nextTestimonial}
-                variant="outline"
-                size="icon"
-                className="rounded-full border-primary/30 hover:border-primary"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </Button>
+              <button type="button" onClick={nextTestimonial} className="gp-icon-btn" aria-label="Next review">
+                <ChevronRight />
+              </button>
             </div>
           </div>
         </section>
 
         {/* All Reviews */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-                All
-                <span className="bg-gradient-to-r from-cyan-400 to-pink-400 bg-clip-text text-transparent">
-                  {" "}
-                  Reviews
-                </span>
+        <section className="gp-section gp-section--tint">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <h2 className="gp-h2">
+                All <span className="gp-accent">Reviews</span>
               </h2>
+            </div>
 
-              {/* Filters */}
-              <div className="flex flex-wrap justify-center gap-4 mb-8">
-                <select
-                  value={filterRating}
-                  onChange={(e) => setFilterRating(e.target.value)}
-                  className="px-4 py-2 border border-input bg-input-background rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  <option value="all">All Ratings</option>
-                  <option value="5">5 Stars</option>
-                  <option value="4">4 Stars</option>
-                  <option value="3">3 Stars</option>
-                </select>
+            {/* Filters */}
+            <div className="gp-filters-bar">
+              <select
+                value={filterRating}
+                onChange={(e) => setFilterRating(e.target.value)}
+                className="gp-select"
+                aria-label="Filter by rating"
+              >
+                <option value="all">All Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+              </select>
 
-                <select
-                  value={filterService}
-                  onChange={(e) => setFilterService(e.target.value)}
-                  className="px-4 py-2 border border-input bg-input-background rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  <option value="all">All Services</option>
-                  <option value="boarding">Boarding</option>
-                  <option value="daycare">Daycare</option>
-                  <option value="grooming">Grooming</option>
-                  <option value="walking">Walking</option>
-                </select>
-              </div>
+              <select
+                value={filterService}
+                onChange={(e) => setFilterService(e.target.value)}
+                className="gp-select"
+                aria-label="Filter by service"
+              >
+                <option value="all">All Services</option>
+                <option value="boarding">Boarding</option>
+                <option value="daycare">Daycare</option>
+                <option value="grooming">Grooming</option>
+                <option value="walking">Walking</option>
+              </select>
             </div>
 
             {/* Reviews Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {getFilteredTestimonials().map((testimonial) => (
-                <Card
-                  key={testimonial.id}
-                  className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-xl"
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-full flex items-center justify-center">
-                          <Heart className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <CardTitle className="text-lg text-foreground">
-                            {testimonial.name}
-                          </CardTitle>
-                          <div className="text-sm text-muted-foreground">
-                            {testimonial.dogName} • {testimonial.dogBreed}
-                          </div>
-                        </div>
+            {getFilteredTestimonials().length === 0 ? (
+              <div className="gp-empty">No reviews match these filters.</div>
+            ) : (
+              <div className="gp-grid gp-grid--3">
+                {getFilteredTestimonials().map((testimonial) => (
+                  <figure key={testimonial.id} className="gp-card gp-card--hover gp-quote-card" style={{ margin: 0 }}>
+                    <div className="gp-row" style={{ justifyContent: "space-between" }}>
+                      <div className="gp-stars" aria-label={`${testimonial.rating} out of 5 stars`}>
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={i < testimonial.rating ? "" : "gp-stars--empty"} />
+                        ))}
                       </div>
-                      <div className="flex flex-col items-end gap-2">
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-3 h-3 ${
-                                i < testimonial.rating
-                                  ? "text-yellow-500 fill-current"
-                                  : "text-gray-400"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        {testimonial.verified && (
-                          <Badge variant="secondary" className="text-xs">
-                            Verified
-                          </Badge>
-                        )}
-                      </div>
+                      {testimonial.verified && (
+                        <span className="gp-pill gp-pill--leaf">
+                          <BadgeCheck />
+                          Verified
+                        </span>
+                      )}
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-                      "
+                    <blockquote className="gp-quote-card__text" style={{ margin: 0, fontSize: "0.975rem" }}>
+                      “
                       {testimonial.text.length > 150
                         ? testimonial.text.slice(0, 150) + "..."
                         : testimonial.text}
-                      "
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {testimonial.service}
-                      </Badge>
-                      <div className="text-xs text-muted-foreground">
-                        {new Date(testimonial.date).toLocaleDateString()}
+                      ”
+                    </blockquote>
+                    <figcaption className="gp-person">
+                      <span className="gp-person__avatar">{testimonial.dogName.charAt(0)}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="gp-person__name">{testimonial.name}</div>
+                        <div className="gp-person__role">
+                          {testimonial.dogName} • {testimonial.dogBreed}
+                        </div>
                       </div>
+                    </figcaption>
+                    <div className="gp-row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--gp-line)", paddingTop: 14 }}>
+                      <span className="gp-pill" style={{ textTransform: "capitalize" }}>
+                        {testimonial.service}
+                      </span>
+                      <span className="gp-small">
+                        {new Date(testimonial.date).toLocaleDateString()}
+                      </span>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </figure>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Ready to Create Your Own
-              <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                {" "}
-                Success Story?
-              </span>
-            </h2>
-            <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Join thousands of happy pet parents who have discovered the
-              PawCare difference. Your pet's happiness is just one visit away.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                onClick={() =>
-                  onNavigate({
-                    page: "contact",
-                    section: "contact-forms",
-                  } as any)
-                }
-                size="lg"
-                className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
-              >
-                Schedule Your Visit
-              </Button>
-              <Button
-                onClick={() =>
-                  onNavigate({
-                    page: "services",
-                    section: "services-top",
-                  } as any)
-                }
-                variant="outline"
-                size="lg"
-                className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"
-              >
-                View Our Services
-              </Button>
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-cta gp-paws">
+              <h2 className="gp-h2">
+                Ready to Create Your Own <span className="gp-accent">Success Story?</span>
+              </h2>
+              <p className="gp-lead">
+                Join thousands of happy pet parents who have discovered the
+                PawCare difference. Your pet's happiness is just one visit away.
+              </p>
+              <div className="gp-row gp-row--center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      page: "contact",
+                      section: "contact-forms",
+                    } as any)
+                  }
+                  className="gp-btn gp-btn--primary gp-btn--lg"
+                >
+                  Schedule Your Visit
+                  <ArrowRight className="gp-btn__arrow" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      page: "services",
+                      section: "services-top",
+                    } as any)
+                  }
+                  className="gp-btn gp-btn--ghost-light gp-btn--lg"
+                >
+                  View Our Services
+                </button>
+              </div>
             </div>
           </div>
         </section>

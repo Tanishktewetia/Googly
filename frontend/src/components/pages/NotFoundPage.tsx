@@ -1,5 +1,8 @@
 import { PageType } from "../Router";
 import { Helmet } from "react-helmet";
+import { PawPrint, ArrowLeft } from "lucide-react";
+// @ts-ignore
+import logoImg from "../../assets/logo.png";
 
 interface NotFoundPageProps {
   onNavigate: (page: PageType) => void;
@@ -31,31 +34,32 @@ export function NotFoundPage({ onNavigate }: NotFoundPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Greater Noida, Googlypet Noida"
         />
       </Helmet>
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center px-4">
-        <div className="text-center max-w-2xl">
+      <div className="gp-404">
+        <div className="gp-stack" style={{ alignItems: "center", maxWidth: 640, gap: 18 }}>
+          <img src={logoImg} alt="GooglyPet" className="gp-logo gp-logo--dark" style={{ height: 40, marginBottom: 12 }} />
+
           {/* 404 Number */}
-          <div className="text-8xl sm:text-9xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-            404
+          <div className="gp-404__num" aria-hidden="true">
+            4<PawPrint style={{ width: "0.8em", height: "0.8em", verticalAlign: "-0.05em", color: "var(--gp-sun)" }} />4
           </div>
 
           {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 text-white">
-            Page Not Found
-          </h1>
+          <h1 className="gp-h1">Page Not Found</h1>
 
           {/* Description */}
-          <p className="text-lg sm:text-xl text-gray-300 mb-8">
+          <p className="gp-lead">
             Oops! The page you're looking for doesn't exist. Please navigate
             using the links below.
           </p>
 
-          {/* Allowed Pages Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-12">
+          {/* Allowed Pages */}
+          <div className="gp-404__links">
             {allowedPages.map((page) => (
               <button
+                type="button"
                 key={page.path}
                 onClick={() => onNavigate(page.path)}
-                className="px-6 py-3 rounded-lg font-semibold bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                className="gp-btn gp-btn--outline gp-btn--sm"
               >
                 {page.label}
               </button>
@@ -64,10 +68,12 @@ export function NotFoundPage({ onNavigate }: NotFoundPageProps) {
 
           {/* Back to Home Button */}
           <button
+            type="button"
             onClick={() => onNavigate("home")}
-            className="px-8 py-4 rounded-lg font-bold bg-white hover:bg-gray-100 text-gray-900 transition-all duration-300 text-lg"
+            className="gp-btn gp-btn--primary gp-btn--lg"
           >
-            ← Back to Home
+            <ArrowLeft />
+            Back to Home
           </button>
         </div>
       </div>

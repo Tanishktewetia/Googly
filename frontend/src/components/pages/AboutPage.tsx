@@ -10,11 +10,8 @@ import {
   Target,
   Lightbulb,
   Zap,
+  ArrowRight,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Progress } from "../ui/progress";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
 import { Helmet } from "react-helmet";
@@ -202,13 +199,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
   // Skeleton loader for stats
   const StatsSkeleton = () => (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+    <div className="gp-bigstats">
       {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="text-center">
-          <div className="relative mb-6">
-            <div className="w-20 h-20 bg-gray-300 dark:bg-gray-700 rounded-2xl mx-auto animate-pulse"></div>
-          </div>
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-24 mx-auto animate-pulse"></div>
+        <div key={i} className="gp-bigstat">
+          <div className="gp-skel" style={{ width: "45%", height: 34 }} />
+          <div className="gp-skel" style={{ width: "70%", height: 14 }} />
         </div>
       ))}
     </div>
@@ -216,20 +211,16 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
   // Skeleton loader for team
   const TeamSkeleton = () => (
-    <div className="grid md:grid-cols-2 gap-8">
+    <div className="gp-grid gp-grid--2">
       {[1, 2].map((i) => (
-        <div
-          key={i}
-          className="bg-card/50 rounded-lg overflow-hidden animate-pulse"
-        >
-          <div className="h-64 bg-gray-300 dark:bg-gray-700"></div>
-          <div className="p-6 space-y-4">
-            <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-32"></div>
-            <div className="h-3 bg-gray-300 dark:bg-gray-700 rounded w-24"></div>
-            <div className="space-y-2">
-              <div className="h-2 bg-gray-300 dark:bg-gray-700 rounded"></div>
-              <div className="h-2 bg-gray-300 dark:bg-gray-700 rounded"></div>
-            </div>
+        <div key={i} className="gp-card gp-team">
+          <div className="gp-team__photo">
+            <div className="gp-skel" style={{ position: "absolute", inset: 0, borderRadius: 0 }} />
+          </div>
+          <div className="gp-team__body">
+            <div className="gp-skel" style={{ height: 22, width: "50%" }} />
+            <div className="gp-skel" style={{ height: 14, width: "70%" }} />
+            <div className="gp-skel" style={{ height: 14, width: "80%" }} />
           </div>
         </div>
       ))}
@@ -238,25 +229,21 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
   // Skeleton loader for journey
   const JourneySkeleton = () => (
-    <div className="space-y-12">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div
-          key={i}
-          className={`flex items-center gap-8 ${
-            i % 2 === 0 ? "flex-row" : "flex-row-reverse"
-          }`}
-        >
-          <div className="flex-1 bg-card/50 rounded-lg p-6 animate-pulse">
-            <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-20 mb-3"></div>
-            <div className="h-3 bg-gray-300 dark:bg-gray-700 rounded w-full mb-2"></div>
-            <div className="h-3 bg-gray-300 dark:bg-gray-700 rounded w-3/4"></div>
+    <div className="gp-timeline">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="gp-timeline__item">
+          <span className="gp-timeline__dot" />
+          <div className="gp-card gp-timeline__card">
+            <div className="gp-skel" style={{ height: 20, width: 70, borderRadius: 999 }} />
+            <div className="gp-skel" style={{ height: 18, width: "60%" }} />
+            <div className="gp-skel" style={{ height: 14, width: "90%" }} />
           </div>
-          <div className="relative z-10 w-6 h-6 bg-gray-300 dark:bg-gray-700 rounded-full"></div>
-          <div className="flex-1"></div>
         </div>
       ))}
     </div>
   );
+
+  const valueTints = ["gp-icon-tile--berry", "gp-icon-tile--sky", "", "gp-icon-tile--leaf"];
 
   return (
     <>
@@ -274,25 +261,21 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div className="min-h-screen pt-8" data-section="about-top">
+      <div data-section="about-top">
         {/* Hero Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <section className="gp-page-hero" style={{ paddingBottom: 96 }}>
+          <div className="gp-container">
+            <div className="gp-about-hero">
               {/* Left Content */}
-              <div>
-                <Badge className="bg-violet-500/20 text-violet-400 border-violet-500/30 mb-6">
-                  <Heart className="w-4 h-4 mr-2" />
+              <div className="gp-stack" style={{ gap: 24, alignItems: "flex-start" }}>
+                <span className="gp-eyebrow gp-reveal">
+                  <Heart />
                   Our Story
-                </Badge>
-                <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6">
-                  Where
-                  <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent block">
-                    Passion Meets
-                  </span>
-                  Purpose
+                </span>
+                <h1 className="gp-h1 gp-reveal gp-reveal--2">
+                  Where <span className="gp-scribble">Passion Meets</span> Purpose
                 </h1>
-                <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+                <p className="gp-lead gp-reveal gp-reveal--3">
                   Founded in 2016 by a team of passionate animal lovers,
                   googlypet has grown from a simple vision to the region's
                   premier pet care destination. We understand that pets are
@@ -300,175 +283,143 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 </p>
 
                 {/* Mission Statement */}
-                <div className="bg-card/50 backdrop-blur-sm rounded-2xl p-6 border border-primary/20 mb-8">
-                  <h3 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <Target className="w-5 h-5 text-primary" />
-                    Our Mission
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    To provide exceptional, compassionate care that goes beyond
-                    basic needs, creating a nurturing environment where every
-                    pet feels loved, safe, and truly at home.
-                  </p>
+                <div className="gp-mission gp-reveal gp-reveal--3">
+                  <span className="gp-icon-tile gp-icon-tile--teal">
+                    <Target />
+                  </span>
+                  <div className="gp-stack" style={{ gap: 6 }}>
+                    <h3 className="gp-h4">Our Mission</h3>
+                    <p className="gp-body">
+                      To provide exceptional, compassionate care that goes beyond
+                      basic needs, creating a nurturing environment where every
+                      pet feels loved, safe, and truly at home.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button
+                <div className="gp-row gp-reveal gp-reveal--4" style={{ gap: 14 }}>
+                  <button
+                    type="button"
                     onClick={() =>
                       onNavigate({
                         page: "services",
                         section: "services-top",
                       } as any)
                     }
-                    size="lg"
-                    className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
+                    className="gp-btn gp-btn--primary gp-btn--lg"
                   >
                     Our Services
-                  </Button>
-                  <Button
+                    <ArrowRight className="gp-btn__arrow" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() =>
                       onNavigate({
                         page: "contact",
                         section: "contact-forms",
                       } as any)
                     }
-                    variant="outline"
-                    size="lg"
-                    className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"
+                    className="gp-btn gp-btn--outline gp-btn--lg"
                   >
                     Visit Us
-                  </Button>
+                  </button>
                 </div>
               </div>
 
-              {/* Right Content - Founder Image */}
-              <div className="relative">
-                <div className="rounded-3xl overflow-hidden shadow-2xl">
+              {/* Right Content - Image */}
+              <div className="gp-about-hero__media gp-reveal gp-reveal--2">
+                <div className="gp-hero__blob" aria-hidden="true" style={{ borderRadius: 36 }} />
+                <div className="gp-about-hero__img">
                   <ImageWithFallback
                     src="https://images.unsplash.com/photo-1706745262357-5ecaa3154433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjdXRlJTIwcHVwcHklMjBwb3J0cmFpdHxlbnwxfHx8fDE3NTk3NjY5MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
                     alt="googlypet founder with a happy puppy"
-                    className="w-full h-[500px] object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                 </div>
 
-                {/* Floating Stats */}
-                <div className="absolute -bottom-6 -left-6 bg-card/90 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-primary/20">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-foreground">
-                      2025
-                    </div>
-                    <div className="text-sm text-muted-foreground">Founded</div>
+                <div className="gp-float gp-float--br" style={{ bottom: "-4%", right: "auto", left: "-6%" }}>
+                  <div>
+                    <div className="gp-stat__value">2025</div>
+                    <div className="gp-float__sub">Founded</div>
                   </div>
                 </div>
 
-                <div className="absolute -top-6 -right-6 bg-card/90 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-primary/20">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
-                      <Award className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-foreground">
-                        Award Winner
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        Best Pet Care 2023
-                      </div>
-                    </div>
+                <div className="gp-float gp-float--tl" style={{ left: "auto", right: "-6%", top: "6%" }}>
+                  <span className="gp-icon-tile gp-icon-tile--sm gp-icon-tile--sun">
+                    <Award />
+                  </span>
+                  <div>
+                    <div className="gp-float__title">Award Winner</div>
+                    <div className="gp-float__sub">Best Pet Care 2023</div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Stats Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {loading ? (
-              <StatsSkeleton />
-            ) : stats.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                {stats.map((stat) => (
-                  <div key={stat.id} className="text-center group">
-                    <div className="relative mb-6">
-                      <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <div className="text-2xl font-bold text-white">
-                          {stat.value}
-                        </div>
+            {/* Stats */}
+            <div style={{ marginTop: 80 }}>
+              {loading ? (
+                <StatsSkeleton />
+              ) : stats.length > 0 ? (
+                <div className="gp-bigstats">
+                  {stats.map((stat) => (
+                    <div key={stat.id} className="gp-bigstat" style={{ textAlign: "center", alignItems: "center" }}>
+                      <div className="gp-bigstat__value" style={{ color: "var(--gp-orange)" }}>
+                        {stat.value}
                       </div>
-                      <div className="absolute inset-0 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                      <div className="gp-bigstat__label" style={{ marginTop: 0 }}>{stat.label}</div>
                     </div>
-                    <div className="text-muted-foreground">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <StatsSkeleton />
-            )}
+                  ))}
+                </div>
+              ) : (
+                <StatsSkeleton />
+              )}
+            </div>
           </div>
         </section>
 
         {/* Values Section */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Our Core
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  {" "}
-                  Values
-                </span>
+        <section className="gp-section gp-section--white">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow">
+                <Heart />
+                What we stand for
+              </span>
+              <h2 className="gp-h2">
+                Our Core <span className="gp-accent">Values</span>
               </h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="gp-lead">
                 These principles guide everything we do and ensure every pet
                 receives the exceptional care they deserve.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="gp-grid gp-grid--4">
               {values.map((value, index) => (
-                <Card
-                  key={index}
-                  className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group"
-                >
-                  <CardHeader>
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${value.gradient} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                      >
-                        <value.icon className="w-8 h-8 text-white" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-2xl text-foreground">
-                          {value.title}
-                        </CardTitle>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {value.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                <div key={index} className="gp-card gp-card--hover gp-card--pad gp-stack">
+                  <span className={`gp-icon-tile gp-icon-tile--lg ${valueTints[index % valueTints.length]}`}>
+                    <value.icon />
+                  </span>
+                  <h3 className="gp-h4" style={{ fontSize: "1.2rem" }}>{value.title}</h3>
+                  <p className="gp-body" style={{ fontSize: "0.95rem" }}>{value.description}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         {/* Team Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Meet Our
-                <span className="bg-gradient-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent">
-                  {" "}
-                  Expert Team
-                </span>
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow gp-eyebrow--teal">
+                <Users />
+                The team
+              </span>
+              <h2 className="gp-h2">
+                Meet Our <span className="gp-accent">Expert Team</span>
               </h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="gp-lead">
                 Our certified professionals bring decades of combined experience
                 and genuine passion for animal care.
               </p>
@@ -477,52 +428,36 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             {loading ? (
               <TeamSkeleton />
             ) : teamMembers.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="gp-grid gp-grid--2">
                 {teamMembers.map((member) => (
-                  <Card
-                    key={member.id}
-                    className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group overflow-hidden"
-                  >
-                    <div className="relative h-64 overflow-hidden">
+                  <article key={member.id} className="gp-card gp-card--hover gp-team">
+                    <div className="gp-team__photo">
                       <ImageWithFallback
                         src={member.photo_url || defaultTeam[0]?.photo_url}
                         alt={member.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <h3 className="text-lg font-semibold text-white mb-1">
-                          {member.name}
-                        </h3>
-                        <p className="text-sm text-white/80">{member.title}</p>
-                      </div>
                     </div>
-                    <CardContent className="p-6">
-                      <div className="mb-4">
-                        <Badge variant="secondary" className="mb-2">
-                          {member.experience}
-                        </Badge>
-                        <p className="text-sm text-muted-foreground mb-3">
-                          {member.specialization}
+                    <div className="gp-team__body">
+                      <div>
+                        <h3 className="gp-h3">{member.name}</h3>
+                        <p className="gp-small" style={{ fontWeight: 600, color: "var(--gp-orange-600)" }}>
+                          {member.title}
                         </p>
                       </div>
-                      <div className="space-y-2">
-                        {parseCredentials(member.credentials).map(
-                          (credential, credIndex) => (
-                            <div
-                              key={credIndex}
-                              className="flex items-center gap-2"
-                            >
-                              <CheckCircle className="w-3 h-3 text-green-500 shrink-0" />
-                              <span className="text-xs text-muted-foreground">
-                                {credential}
-                              </span>
-                            </div>
-                          )
-                        )}
+                      <div className="gp-row" style={{ gap: 8 }}>
+                        <span className="gp-pill gp-pill--teal">{member.experience}</span>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <p className="gp-body" style={{ fontSize: "0.95rem" }}>{member.specialization}</p>
+                      <ul className="gp-check-list">
+                        {parseCredentials(member.credentials).map((credential, credIndex) => (
+                          <li key={credIndex} style={{ fontSize: "0.9rem" }}>
+                            <CheckCircle />
+                            <span>{credential}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
                 ))}
               </div>
             ) : (
@@ -532,180 +467,138 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </section>
 
         {/* Timeline Section */}
-        <section className="py-20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Our
-                <span className="bg-gradient-to-r from-cyan-400 to-pink-400 bg-clip-text text-transparent">
-                  {" "}
-                  Journey
-                </span>
+        <section className="gp-section gp-section--white">
+          <div className="gp-container" style={{ maxWidth: 1000 }}>
+            <div className="gp-section-head">
+              <span className="gp-eyebrow">
+                <Star style={{ fill: "currentColor" }} />
+                Milestones
+              </span>
+              <h2 className="gp-h2">
+                Our <span className="gp-accent">Journey</span>
               </h2>
-              <p className="text-xs sm:text-sm md:text-base lg:text-lg text-muted-foreground">
+              <p className="gp-lead">
                 From humble beginnings to becoming the region's premier pet care
                 destination.
               </p>
             </div>
 
-            <div className="relative">
-              {/* Timeline Line */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-violet-500 to-cyan-500 rounded-full"></div>
-
-              {loading ? (
-                <JourneySkeleton />
-              ) : journeyEvents.length > 0 ? (
-                <div className="space-y-4 sm:space-y-6 md:space-y-8 lg:space-y-12">
-                  {journeyEvents.map((event, index) => (
-                    <div
-                      key={event.id}
-                      className={`flex items-center gap-2 sm:gap-3 md:gap-5 lg:gap-8 ${
-                        index % 2 === 0 ? "flex-row" : "flex-row-reverse"
-                      }`}
-                    >
-                      <div
-                        className={`flex-1 ${
-                          index % 2 === 0 ? "text-right" : "text-left"
-                        }`}
-                      >
-                        <Card className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-xl">
-                          <CardContent className="p-2 sm:p-3 md:p-4 lg:p-6">
-                            <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2 md:mb-3 flex-wrap">
-                              <Badge className="bg-gradient-to-r from-violet-500 to-cyan-500 text-white border-0 text-[10px] sm:text-xs md:text-sm">
-                                {event.year}
-                              </Badge>
-                              {event.event_type === "upcoming" && (
-                                <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] sm:text-xs md:text-sm">
-                                  Upcoming
-                                </Badge>
-                              )}
-                            </div>
-                            <h3 className="text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-foreground mb-1">
-                              {event.title}
-                            </h3>
-                            <p className="text-[10px] sm:text-xs md:text-sm lg:text-base text-muted-foreground line-clamp-3">
-                              {event.description}
-                            </p>
-                          </CardContent>
-                        </Card>
+            {loading ? (
+              <JourneySkeleton />
+            ) : journeyEvents.length > 0 ? (
+              <div className="gp-timeline">
+                {journeyEvents.map((event) => (
+                  <div
+                    key={event.id}
+                    className={`gp-timeline__item ${event.event_type === "upcoming" ? "gp-timeline__item--upcoming" : ""}`}
+                  >
+                    <span className="gp-timeline__dot" />
+                    <div className="gp-card gp-card--hover gp-timeline__card">
+                      <div className="gp-row" style={{ gap: 8 }}>
+                        <span className="gp-pill gp-pill--ink">{event.year}</span>
+                        {event.event_type === "upcoming" && (
+                          <span className="gp-pill gp-pill--sun">Upcoming</span>
+                        )}
                       </div>
-
-                      {/* Timeline Node */}
-                      <div className="relative z-10 w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 bg-gradient-to-r from-violet-500 to-cyan-500 rounded-full shadow-lg shrink-0"></div>
-
-                      <div className="flex-1"></div>
+                      <h3 className="gp-h4">{event.title}</h3>
+                      <p className="gp-small">{event.description}</p>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <JourneySkeleton />
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <JourneySkeleton />
+            )}
           </div>
         </section>
 
         {/* Philosophy Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Our
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  {" "}
-                  Philosophy
-                </span>
+        <section className="gp-section gp-section--tint">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <h2 className="gp-h2">
+                Our <span className="gp-accent">Philosophy</span>
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="gp-grid gp-grid--3">
               {[
                 {
                   icon: Lightbulb,
                   title: "Innovation",
                   description:
                     "Continuously improving our services with the latest in pet care technology and methods.",
-                  gradient: "from-yellow-500 to-orange-500",
+                  tint: "gp-icon-tile--sun",
                 },
                 {
                   icon: Heart,
                   title: "Compassion",
                   description:
                     "Every interaction is guided by genuine love and understanding of each pet's unique needs.",
-                  gradient: "from-pink-500 to-rose-500",
+                  tint: "gp-icon-tile--berry",
                 },
                 {
                   icon: Zap,
                   title: "Excellence",
                   description:
                     "Striving for perfection in every aspect of care, from daily routines to emergency response.",
-                  gradient: "from-blue-500 to-cyan-500",
+                  tint: "gp-icon-tile--sky",
                 },
               ].map((philosophy, index) => (
-                <Card
+                <div
                   key={index}
-                  className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group text-center"
+                  className="gp-card gp-card--hover gp-card--pad gp-stack"
+                  style={{ alignItems: "center", textAlign: "center" }}
                 >
-                  <CardHeader>
-                    <div
-                      className={`w-20 h-20 bg-gradient-to-br ${philosophy.gradient} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}
-                    >
-                      <philosophy.icon className="w-10 h-10 text-white" />
-                    </div>
-                    <CardTitle className="text-2xl text-foreground">
-                      {philosophy.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {philosophy.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                  <span className={`gp-icon-tile gp-icon-tile--lg ${philosophy.tint}`}>
+                    <philosophy.icon />
+                  </span>
+                  <h3 className="gp-h3">{philosophy.title}</h3>
+                  <p className="gp-body">{philosophy.description}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Ready to Join Our
-              <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                {" "}
-                Family?
-              </span>
-            </h2>
-            <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Experience the googlypet difference and see why thousands of pet
-              parents trust us with their beloved companions.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                onClick={() =>
-                  onNavigate({
-                    page: "contact",
-                    section: "contact-forms",
-                  } as any)
-                }
-                size="lg"
-                className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
-              >
-                Schedule a Visit
-              </Button>
-              <Button
-                onClick={() =>
-                  onNavigate({
-                    page: "testimonials",
-                    section: "reviews-top",
-                  } as any)
-                }
-                variant="outline"
-                size="lg"
-                className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"
-              >
-                Read Reviews
-              </Button>
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-cta gp-paws">
+              <h2 className="gp-h2">
+                Ready to Join Our <span className="gp-accent">Family?</span>
+              </h2>
+              <p className="gp-lead">
+                Experience the googlypet difference and see why thousands of pet
+                parents trust us with their beloved companions.
+              </p>
+              <div className="gp-row gp-row--center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      page: "contact",
+                      section: "contact-forms",
+                    } as any)
+                  }
+                  className="gp-btn gp-btn--primary gp-btn--lg"
+                >
+                  Schedule a Visit
+                  <ArrowRight className="gp-btn__arrow" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      page: "testimonials",
+                      section: "reviews-top",
+                    } as any)
+                  }
+                  className="gp-btn gp-btn--ghost-light gp-btn--lg"
+                >
+                  Read Reviews
+                </button>
+              </div>
             </div>
           </div>
         </section>

@@ -135,9 +135,9 @@ export function Router() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="gp-app">
       {currentPage !== "notfound" && <Header currentPage={currentPage} onNavigate={handlePageChange as (page: PageType) => void} />}
-      <main className={currentPage !== "notfound" ? "pt-26" : ""}>
+      <main className={currentPage !== "notfound" ? "gp-main" : ""}>
         {renderPage()}
       </main>
       {currentPage !== "notfound" && <Footer onNavigate={handlePageChange as (page: PageType) => void} />}

@@ -24,35 +24,27 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div className="min-h-screen pt-8">
+      <div>
         {/* Hero Section */}
-        <section className="py-24 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-card/80 backdrop-blur-sm rounded-full px-6 py-3 mb-6 border border-primary/20">
-                <Shield className="w-5 h-5 text-primary" />
-                <span className="text-sm font-medium">
-                  Your Privacy Matters
-                </span>
-              </div>
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  Privacy Policy
-                </span>
-              </h1>
-              <p className="text-xl text-muted-foreground">
-                Last Updated: October 18, 2025
-              </p>
+        <section className="gp-page-hero">
+          <div className="gp-container">
+            <div className="gp-page-hero__head">
+              <span className="gp-eyebrow gp-reveal">
+                <Shield />
+                Your Privacy Matters
+              </span>
+              <h1 className="gp-h1 gp-reveal gp-reveal--2">Privacy Policy</h1>
+              <p className="gp-lead gp-reveal gp-reveal--3">Last Updated: October 18, 2025</p>
             </div>
           </div>
         </section>
 
         {/* Content Section */}
-        <section className="py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="space-y-8">
+        <section className="gp-section" style={{ paddingTop: 8 }}>
+          <div className="gp-container gp-container--narrow">
+            <div className="gp-legal">
               {/* Introduction */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <FileText className="w-6 h-6 text-primary" />
@@ -75,7 +67,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               </Card>
 
               {/* Information We Collect */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Database className="w-6 h-6 text-primary" />
@@ -120,7 +112,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               </Card>
 
               {/* How We Use Your Information */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Users className="w-6 h-6 text-primary" />
@@ -145,7 +137,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               </Card>
 
               {/* Data Security */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Lock className="w-6 h-6 text-primary" />
@@ -164,7 +156,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               </Card>
 
               {/* Your Rights */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Eye className="w-6 h-6 text-primary" />
@@ -186,7 +178,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               </Card>
 
               {/* Contact Us */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle>Contact Us</CardTitle>
                 </CardHeader>

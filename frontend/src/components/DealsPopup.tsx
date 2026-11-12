@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { X, Sparkles, Tag, Clock } from "lucide-react";
+import { X, Sparkles, Tag, Clock, CheckCircle2, ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
 
 interface DealItem {
   text: string;
@@ -112,99 +110,86 @@ export function DealsPopup({ onNavigate }: DealsPopupProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-md sm:max-w-lg md:max-w-xl p-0 border-0 bg-transparent overflow-hidden">
+      <DialogContent className="gp-deal">
         <DialogTitle className="sr-only">{deal.title}</DialogTitle>
         <DialogDescription className="sr-only">
           {deal.main_text}
         </DialogDescription>
-        
+
         {/* Close button */}
         <button
+          type="button"
           onClick={handleClose}
-          className="absolute right-4 top-4 z-50 rounded-full bg-background/80 backdrop-blur-sm p-2 hover:bg-background transition-colors border border-border"
+          className="gp-modal__close"
+          aria-label="Close offer"
         >
-          <X className="w-4 h-4" />
+          <X />
         </button>
 
-        {/* Main Content */}
-        <div className="relative bg-gradient-to-br from-violet-900/95 via-purple-900/95 to-fuchsia-900/95 backdrop-blur-xl rounded-3xl border border-violet-500/30 shadow-2xl overflow-hidden">
-          {/* Animated background effects */}
-          <div className="absolute inset-0 bg-gradient-to-r from-violet-600/20 via-purple-600/20 to-fuchsia-600/20 animate-pulse" />
-          
-          {/* Content */}
-          <div className="relative z-10 p-8 md:p-10">
-            {/* Header */}
-            <div className="text-center mb-6">
-              <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-500/30 mb-4 px-4 py-1.5">
-                <Sparkles className="w-4 h-4 mr-2" />
-                Limited Time Offer
-              </Badge>
-              
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
-                Special Deal Alert! 🎉
-              </h2>
-              
-              <div className="inline-flex items-center gap-2 text-yellow-300 mb-4">
-                <Clock className="w-5 h-5" />
-                <span className="text-sm font-medium">Offer ends soon!</span>
-              </div>
+        {/* Offer header */}
+        <div className="gp-deal__top">
+          <span className="gp-eyebrow gp-eyebrow--light">
+            <Sparkles />
+            Limited Time Offer
+          </span>
+          <div className="gp-deal__pct">{deal.discount_percentage}% OFF</div>
+          <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.975rem" }}>
+            {deal.main_text}
+          </p>
+          <p
+            style={{
+              marginTop: 12,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              color: "var(--gp-sun)",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+            }}
+          >
+            <Clock style={{ width: 15, height: 15 }} />
+            Offer ends soon!
+          </p>
+        </div>
+
+        {/* Deal details */}
+        <div className="gp-deal__body">
+          <div className="gp-row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
+            <span className="gp-icon-tile gp-icon-tile--sm">
+              <Tag />
+            </span>
+            <div>
+              <h2 className="gp-h4">{deal.title}</h2>
+              <p className="gp-small">{deal.description}</p>
             </div>
-
-            {/* Deal Details */}
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-white/20">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
-                  <Tag className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white">{deal.title}</h3>
-                  <p className="text-sm text-white/80">{deal.description}</p>
-                </div>
-              </div>
-              
-              <div className="text-center py-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl border border-yellow-500/30 mb-4">
-                <div className="text-5xl md:text-6xl font-bold text-yellow-300 mb-2">
-                  {deal.discount_percentage}% OFF
-                </div>
-                <p className="text-white/90 text-sm">{deal.main_text}</p>
-              </div>
-
-              <ul className="space-y-2 text-white/90 text-sm">
-                {deal.items?.map((item, idx) => (
-                  <li key={idx} className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full" />
-                    {item.text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                onClick={handleBookNow}
-                className="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-semibold py-6 rounded-xl shadow-lg"
-              >
-                {deal.cta_text}
-              </Button>
-              <Button
-                onClick={handleClose}
-                variant="outline"
-                className="sm:w-auto bg-white/10 hover:bg-white/20 text-white border-white/30 hover:border-white/50 py-6 rounded-xl backdrop-blur-sm"
-              >
-                Maybe Later
-              </Button>
-            </div>
-
-            {/* Footer note */}
-            <p className="text-center text-xs text-white/60 mt-4">
-              {deal.footer_text}
-            </p>
           </div>
 
-          {/* Decorative elements */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl" />
+          {deal.items?.length > 0 && (
+            <ul className="gp-check-list">
+              {deal.items.map((item, idx) => (
+                <li key={idx}>
+                  <CheckCircle2 />
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="gp-stack" style={{ gap: 10 }}>
+            <button type="button" onClick={handleBookNow} className="gp-btn gp-btn--primary gp-btn--lg gp-btn--block">
+              {deal.cta_text}
+              <ArrowRight className="gp-btn__arrow" />
+            </button>
+            <button type="button" onClick={handleClose} className="gp-btn gp-btn--outline gp-btn--block">
+              Maybe Later
+            </button>
+          </div>
+
+          {deal.footer_text && (
+            <p className="gp-small" style={{ textAlign: "center", fontSize: "0.8rem" }}>
+              {deal.footer_text}
+            </p>
+          )}
         </div>
       </DialogContent>
     </Dialog>

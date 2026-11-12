@@ -31,33 +31,27 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div className="min-h-screen pt-8">
+      <div>
         {/* Hero Section */}
-        <section className="py-24 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-card/80 backdrop-blur-sm rounded-full px-6 py-3 mb-6 border border-primary/20">
-                <FileCheck className="w-5 h-5 text-primary" />
-                <span className="text-sm font-medium">Legal Agreement</span>
-              </div>
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  Terms of Service
-                </span>
-              </h1>
-              <p className="text-xl text-muted-foreground">
-                Last Updated: October 18, 2025
-              </p>
+        <section className="gp-page-hero">
+          <div className="gp-container">
+            <div className="gp-page-hero__head">
+              <span className="gp-eyebrow gp-reveal">
+                <FileCheck />
+                Legal Agreement
+              </span>
+              <h1 className="gp-h1 gp-reveal gp-reveal--2">Terms of Service</h1>
+              <p className="gp-lead gp-reveal gp-reveal--3">Last Updated: October 18, 2025</p>
             </div>
           </div>
         </section>
 
         {/* Content Section */}
-        <section className="py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="space-y-8">
+        <section className="gp-section" style={{ paddingTop: 8 }}>
+          <div className="gp-container gp-container--narrow">
+            <div className="gp-legal">
               {/* Agreement to Terms */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Scale className="w-6 h-6 text-primary" />
@@ -80,7 +74,7 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
               </Card>
 
               {/* Service Description */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <UserCheck className="w-6 h-6 text-primary" />
@@ -103,7 +97,7 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
               </Card>
 
               {/* Booking and Payment */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Calendar className="w-6 h-6 text-primary" />
@@ -151,7 +145,7 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
               </Card>
 
               {/* Pet Owner Responsibilities */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Shield className="w-6 h-6 text-primary" />
@@ -184,7 +178,7 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
               </Card>
 
               {/* Liability and Safety */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <AlertCircle className="w-6 h-6 text-primary" />
@@ -221,7 +215,7 @@ export function TermsPage({ onNavigate }: TermsPageProps) {
               </Card>
 
               {/* Contact Information */}
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+              <Card className="gp-legal-card">
                 <CardHeader>
                   <CardTitle>Questions About These Terms?</CardTitle>
                 </CardHeader>

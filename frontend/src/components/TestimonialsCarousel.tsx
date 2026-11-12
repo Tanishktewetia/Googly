@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { Button } from "./ui/button";
-import { Card, CardContent } from "./ui/card";
+import { ChevronLeft, ChevronRight, Star, Quote } from "lucide-react";
 
 const testimonials = [
   {
@@ -71,62 +69,51 @@ export function TestimonialsCarousel() {
   const visibleTestimonials = testimonials.slice(currentIndex * 3, currentIndex * 3 + 3);
 
   return (
-    <div className="relative">
-      <div className="grid md:grid-cols-3 gap-8">
+    <div>
+      <div className="gp-grid gp-grid--3">
         {visibleTestimonials.map((testimonial, index) => (
-          <Card key={index} className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4 mb-4">
-                <img
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-primary/30"
-                />
-                <div>
-                  <h4 className="font-semibold text-foreground">{testimonial.name}</h4>
-                  <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                </div>
-              </div>
-              <div className="flex gap-1 mb-4">
+          <figure key={`${currentIndex}-${index}`} className="gp-card gp-card--hover gp-quote-card gp-reveal" style={{ margin: 0 }}>
+            <div className="gp-row" style={{ justifyContent: "space-between" }}>
+              <div className="gp-stars" aria-label={`${testimonial.rating} out of 5 stars`}>
                 {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-yellow-500 text-yellow-500" />
+                  <Star key={i} />
                 ))}
               </div>
-              <p className="text-muted-foreground leading-relaxed">{testimonial.content}</p>
-            </CardContent>
-          </Card>
+              <Quote className="gp-quote-card__mark" aria-hidden="true" />
+            </div>
+            <blockquote className="gp-quote-card__text" style={{ margin: 0 }}>
+              {testimonial.content}
+            </blockquote>
+            <figcaption className="gp-person">
+              <img src={testimonial.image} alt={testimonial.name} />
+              <div>
+                <div className="gp-person__name">{testimonial.name}</div>
+                <div className="gp-person__role">{testimonial.role}</div>
+              </div>
+            </figcaption>
+          </figure>
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-8">
-        <Button
-          onClick={prevSlide}
-          variant="outline"
-          size="icon"
-          className="rounded-full border-primary/30 hover:border-primary hover:bg-primary/10"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </Button>
-        <Button
-          onClick={nextSlide}
-          variant="outline"
-          size="icon"
-          className="rounded-full border-primary/30 hover:border-primary hover:bg-primary/10"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </Button>
-      </div>
-
-      <div className="flex justify-center gap-2 mt-4">
-        {[...Array(Math.ceil(testimonials.length / 3))].map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentIndex(index)}
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${
-              currentIndex === index ? "bg-primary w-8" : "bg-primary/30"
-            }`}
-          />
-        ))}
+      <div className="gp-carousel-nav">
+        <button type="button" onClick={prevSlide} className="gp-icon-btn" aria-label="Previous reviews">
+          <ChevronLeft />
+        </button>
+        <div className="gp-dots">
+          {[...Array(Math.ceil(testimonials.length / 3))].map((_, index) => (
+            <button
+              type="button"
+              key={index}
+              onClick={() => setCurrentIndex(index)}
+              className="gp-dot"
+              aria-label={`Show review set ${index + 1}`}
+              aria-current={currentIndex === index ? "true" : undefined}
+            />
+          ))}
+        </div>
+        <button type="button" onClick={nextSlide} className="gp-icon-btn" aria-label="Next reviews">
+          <ChevronRight />
+        </button>
       </div>
     </div>
   );

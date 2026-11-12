@@ -14,17 +14,8 @@ import {
   Play,
   Plane,
   Crown,
+  PawPrint,
 } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Skeleton } from "../ui/skeleton";
 import { ImageWithFallback } from "../images/ImageWithFallback";
 import { PageType } from "../Router";
 import { ServiceDetailsModal } from "../ServiceDetailsModal";
@@ -304,6 +295,113 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
     },
   ];
 
+  // Shared layout for the four feature sections (API data first, fallback copy otherwise)
+  const renderSpecial = (
+    index: number,
+    fallback: {
+      icon: any;
+      title: string;
+      description: string;
+      features: string[];
+      pricing: string;
+      image: string;
+      comingSoon?: boolean;
+    },
+    apiCta: string,
+    fallbackCta: string,
+    reverse: boolean
+  ) => {
+    if (specialServicesLoading) {
+      return (
+        <div className={`gp-card gp-split ${reverse ? "gp-split--reverse" : ""}`}>
+          <div className="gp-split__media">
+            <div className="gp-skel" style={{ position: "absolute", inset: 0, borderRadius: 0 }} />
+          </div>
+          <div className="gp-split__body" style={{ width: "100%" }}>
+            <div className="gp-skel" style={{ height: 32, width: "70%" }} />
+            <div className="gp-skel" style={{ height: 16, width: "100%" }} />
+            <div className="gp-skel" style={{ height: 16, width: "85%" }} />
+            <div className="gp-skel" style={{ height: 48, width: 180, borderRadius: 999 }} />
+          </div>
+        </div>
+      );
+    }
+
+    const api = specialServices.length > index ? specialServices[index] : null;
+    const title = api ? api.title : fallback.title;
+    const description = api ? api.description : fallback.description;
+    const features = api ? api.features?.slice(0, 4) || [] : fallback.features;
+    const price = api ? api.price_range : fallback.pricing;
+    const image = api ? api.image_url || undefined : fallback.image;
+    const comingSoon = !api && fallback.comingSoon;
+    const Icon = fallback.icon;
+
+    return (
+      <div className={`gp-card gp-split ${reverse ? "gp-split--reverse" : ""}`}>
+        <div className="gp-split__media">
+          <ImageWithFallback src={image} alt={title} />
+          <div className="gp-split__media-tags">
+            <span className="gp-icon-tile gp-icon-tile--solid">
+              <Icon />
+            </span>
+            {price && <span className="gp-pill gp-pill--glass">{price}</span>}
+          </div>
+        </div>
+        <div className="gp-split__body">
+          <span className="gp-split__index">{String(index + 1).padStart(2, "0")}</span>
+          <div className="gp-row" style={{ gap: 12 }}>
+            <h3 className="gp-h2" style={{ fontSize: "clamp(1.6rem, 2.6vw, 2.1rem)" }}>
+              {title}
+            </h3>
+            {comingSoon && <span className="gp-pill gp-pill--sun">Coming Soon</span>}
+          </div>
+          <p className="gp-lead" style={{ fontSize: "1.05rem" }}>
+            {description}
+          </p>
+          {features.length > 0 && (
+            <ul className="gp-check-list gp-check-list--2" style={{ width: "100%" }}>
+              {features.map((feature, featureIndex) => (
+                <li key={featureIndex}>
+                  <CheckCircle />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {comingSoon ? (
+            <button type="button" disabled className="gp-btn gp-btn--outline">
+              Coming Soon
+              <Clock />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({
+                  page: "contact",
+                  section: "contact-forms",
+                } as any)
+              }
+              className="gp-btn gp-btn--primary"
+            >
+              {api ? apiCta : fallbackCta}
+              <ArrowRight className="gp-btn__arrow" />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const fallbackStats = [
+    { icon: Home, number: "8+", label: "Service Categories" },
+    { icon: Users, number: "500+", label: "Pets Cared For" },
+    { icon: Award, number: "15+", label: "Certified Staff" },
+    { icon: Shield, number: "24/7", label: "Emergency Care" },
+  ];
+  const statIcons = [Home, Users, Award, Shield];
+  const statTints = ["", "gp-icon-tile--teal", "gp-icon-tile--sun", "gp-icon-tile--berry"];
+
   return (
     <>
       <Helmet>
@@ -320,132 +418,58 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div
-        className="min-h-screen pt-8 bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900"
-        data-section="services-top"
-      >
+      <div data-section="services-top">
         {/* Hero Section */}
-        <section className="py-32 relative overflow-hidden">
-          {/* Background Elements */}
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/30 via-purple-900/40 to-slate-900/50"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,119,198,0.3),transparent_50%)]"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(120,119,198,0.2),transparent_50%)]"></div>
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Badge */}
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-purple-500/20 backdrop-blur-sm rounded-full px-6 py-3 border border-purple-500/30">
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-purple-300">
-                  Professional Pet Care
-                </span>
-              </div>
-            </div>
-
-            {/* Main Title */}
-            <div className="text-center mb-16">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white mb-8 leading-tight px-2 sm:px-4">
-                Comprehensive
-                <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent block">
-                  Pet Care Services
-                </span>
+        <section className="gp-page-hero">
+          <div className="gp-container">
+            <div className="gp-page-hero__head">
+              <span className="gp-eyebrow gp-reveal">
+                <Heart />
+                Professional Pet Care
+              </span>
+              <h1 className="gp-h1 gp-reveal gp-reveal--2">
+                Comprehensive <span className="gp-scribble">Pet Care Services</span>
               </h1>
-
-              <p className="text-lg sm:text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto leading-relaxed px-2 sm:px-4">
+              <p className="gp-lead gp-reveal gp-reveal--3">
                 From luxury boarding and professional grooming to specialized
                 veterinary care, we provide comprehensive services designed to
                 keep your furry family members happy, healthy, and loved.
               </p>
             </div>
 
-            {/* Statistics Section */}
-            <div className="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto">
+            {/* Statistics */}
+            <div className="gp-bigstats gp-reveal gp-reveal--4">
               {statsLoading
-                ? // Skeleton loaders for stats
-                  [1, 2, 3, 4].map((i) => (
-                    <div key={i} className="text-center">
-                      <div className="flex justify-center mb-6">
-                        <Skeleton className="w-16 h-16 rounded-2xl" />
-                      </div>
-                      <div className="space-y-2">
-                        <Skeleton className="h-10 w-20 mx-auto" />
-                        <Skeleton className="h-6 w-32 mx-auto" />
-                      </div>
+                ? [1, 2, 3, 4].map((i) => (
+                    <div key={i} className="gp-bigstat">
+                      <div className="gp-skel" style={{ width: 52, height: 52, borderRadius: 16 }} />
+                      <div className="gp-skel" style={{ width: "50%", height: 28 }} />
+                      <div className="gp-skel" style={{ width: "70%", height: 14 }} />
                     </div>
                   ))
                 : stats.length > 0
-                ? // Display stats from database
-                  stats.map((stat, index) => (
-                    <div key={stat.id || index} className="text-center group">
-                      {/* Icon Container */}
-                      <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-sm rounded-2xl border border-white/10 flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-lg shadow-black/20">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                          <Home className="w-5 h-5 text-white" />
+                ? stats.map((stat, index) => {
+                    const Icon = statIcons[index % statIcons.length];
+                    return (
+                      <div key={stat.id || index} className="gp-bigstat">
+                        <span className={`gp-icon-tile ${statTints[index % statTints.length]}`}>
+                          <Icon />
+                        </span>
+                        <div>
+                          <div className="gp-bigstat__value">{stat.stat_value}</div>
+                          <div className="gp-bigstat__label">{stat.stat_label}</div>
                         </div>
                       </div>
-
-                      {/* Statistics */}
-                      <div className="space-y-2">
-                        <div className="text-4xl md:text-5xl font-bold text-white">
-                          {stat.stat_value}
-                        </div>
-                        <div className="text-lg text-slate-400 font-medium">
-                          {stat.stat_label}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                : // Fallback hardcoded stats if no database stats
-                  [
-                    {
-                      icon: Home,
-                      number: "8+",
-                      label: "Service Categories",
-                      bg: "from-blue-500/20 to-cyan-500/20",
-                      iconBg: "from-blue-500 to-cyan-500",
-                    },
-                    {
-                      icon: Users,
-                      number: "500+",
-                      label: "Pets Cared For",
-                      bg: "from-purple-500/20 to-blue-500/20",
-                      iconBg: "from-purple-500 to-blue-500",
-                    },
-                    {
-                      icon: Award,
-                      number: "15+",
-                      label: "Certified Staff",
-                      bg: "from-cyan-500/20 to-blue-500/20",
-                      iconBg: "from-cyan-500 to-blue-500",
-                    },
-                    {
-                      icon: Shield,
-                      number: "24/7",
-                      label: "Emergency Care",
-                      bg: "from-blue-500/20 to-purple-500/20",
-                      iconBg: "from-blue-500 to-purple-500",
-                    },
-                  ].map((stat, index) => (
-                    <div key={index} className="text-center group">
-                      {/* Icon Container */}
-                      <div
-                        className={`w-16 h-16 mx-auto mb-6 bg-gradient-to-br ${stat.bg} backdrop-blur-sm rounded-2xl border border-white/10 flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-lg shadow-black/20`}
-                      >
-                        <div
-                          className={`w-10 h-10 bg-gradient-to-br ${stat.iconBg} rounded-xl flex items-center justify-center`}
-                        >
-                          <stat.icon className="w-5 h-5 text-white" />
-                        </div>
-                      </div>
-
-                      {/* Statistics */}
-                      <div className="space-y-2">
-                        <div className="text-4xl md:text-5xl font-bold text-white">
-                          {stat.number}
-                        </div>
-                        <div className="text-lg text-slate-400 font-medium">
-                          {stat.label}
-                        </div>
+                    );
+                  })
+                : fallbackStats.map((stat, index) => (
+                    <div key={index} className="gp-bigstat">
+                      <span className={`gp-icon-tile ${statTints[index % statTints.length]}`}>
+                        <stat.icon />
+                      </span>
+                      <div>
+                        <div className="gp-bigstat__value">{stat.number}</div>
+                        <div className="gp-bigstat__label">{stat.label}</div>
                       </div>
                     </div>
                   ))}
@@ -454,946 +478,215 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
         </section>
 
         {/* Service Tiles Section */}
-        <section className="py-24 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
-                  Choose Your Care Package
-                </span>
+        <section className="gp-section gp-section--white">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow">
+                <PawPrint />
+                Packages
+              </span>
+              <h2 className="gp-h2">
+                Choose Your <span className="gp-accent">Care Package</span>
               </h2>
             </div>
 
-            {loading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {[1, 2, 3, 4, 5, 6].map((index) => (
-                  <Card
-                    key={index}
-                    className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 overflow-hidden"
-                  >
-                    <div className="relative">
-                      <Skeleton className="h-48 w-full rounded-t-lg" />
+            <div className="gp-grid gp-grid--3">
+              {loading
+                ? [1, 2, 3, 4, 5, 6].map((index) => (
+                    <div key={index} className="gp-card gp-service">
+                      <div className="gp-service__media">
+                        <div className="gp-skel" style={{ position: "absolute", inset: 0, borderRadius: 0 }} />
+                      </div>
+                      <div className="gp-service__body">
+                        <div className="gp-skel" style={{ height: 24, width: "60%" }} />
+                        <div className="gp-skel" style={{ height: 14, width: "80%" }} />
+                        <div className="gp-skel" style={{ height: 14, width: "70%" }} />
+                        <div className="gp-skel" style={{ height: 40, width: "100%", borderRadius: 999 }} />
+                      </div>
                     </div>
-                    <CardHeader className="text-center pb-3">
-                      <Skeleton className="h-6 w-3/4 mx-auto mb-2" />
-                      <Skeleton className="h-4 w-2/3 mx-auto mb-3" />
-                      <div className="flex items-center justify-center gap-2">
-                        <Skeleton className="h-4 w-12" />
-                        <Skeleton className="h-6 w-20 rounded-full" />
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-2">
-                        {[1, 2, 3, 4].map((item) => (
-                          <div key={item} className="flex items-center gap-2">
-                            <Skeleton className="h-4 w-4 rounded" />
-                            <Skeleton className="h-4 flex-1" />
-                          </div>
-                        ))}
-                      </div>
-                      <Skeleton className="h-10 w-full rounded-lg" />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {services.map((service) => {
-                  const ServiceIcon = getIcon(service.icon);
-                  return (
-                    <Card
-                      key={service.id}
-                      className="bg-gradient-to-br from-purple-900/40 via-fuchsia-900/30 to-pink-900/40 backdrop-blur-sm border-fuchsia-500/30 hover:border-fuchsia-400/50 transition-all duration-300 group hover:shadow-2xl hover:shadow-fuchsia-500/20 overflow-hidden"
-                    >
-                      <div className="relative">
-                        <div className="h-48 overflow-hidden rounded-t-lg">
-                          <ImageWithFallback
-                            src={service.image_url}
-                            alt={service.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                          />
+                  ))
+                : services.map((service) => (
+                    <article key={service.id} className="gp-card gp-card--hover gp-service">
+                      <div className="gp-service__media">
+                        <ImageWithFallback src={service.image_url} alt={service.title} />
+                        <div className="gp-service__price-tag">
+                          <span className="gp-price">{service.price}</span>
+                          {service.old_price && (
+                            <span className="gp-price-old">{service.old_price}</span>
+                          )}
                         </div>
                       </div>
-                      <CardHeader className="text-center pb-3">
-                        <CardTitle className="text-2xl text-foreground mb-1">
-                          {service.title}
-                        </CardTitle>
-                        <p className="text-sm text-muted-foreground">
-                          {service.subtitle}
-                        </p>
-                        <div className="flex items-center justify-center gap-2 mt-3">
-                          <span className="text-sm text-muted-foreground line-through">
-                            {service.old_price}
-                          </span>
-                          <div className="bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-1 rounded-full">
-                            <span className="text-white">{service.price}</span>
-                          </div>
+                      <div className="gp-service__body">
+                        <div className="gp-service__title">
+                          <h3 className="gp-h4" style={{ fontSize: "1.3rem" }}>
+                            {service.title}
+                          </h3>
+                          <p className="gp-small">{service.subtitle}</p>
                         </div>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <ul className="space-y-2 text-sm">
-                          {service.features?.map((feature, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-2 text-muted-foreground"
-                            >
-                              <span className="text-fuchsia-400 mt-0.5">✓</span>
-                              <span>{feature.feature_text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="flex flex-col md:flex-row gap-2 pt-2 md:gap-3">
-                          <Button
-                            variant="outline"
-                            className="md:w-2/5 border-fuchsia-500/50 hover:bg-fuchsia-500/10 text-foreground transition-all"
+                        {service.features && service.features.length > 0 && (
+                          <ul className="gp-check-list">
+                            {service.features.map((feature: any, idx) => (
+                              <li key={idx}>
+                                <CheckCircle />
+                                <span>
+                                  {typeof feature === "string" ? feature : feature.feature_text}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <div className="gp-service__actions">
+                          <button
+                            type="button"
+                            className="gp-btn gp-btn--outline gp-btn--sm"
                             onClick={() => openServiceDialog(service)}
                           >
                             Know More
-                          </Button>
-                          <Button
+                          </button>
+                          <button
+                            type="button"
                             onClick={() =>
                               onNavigate({
                                 page: "contact",
                                 section: "contact-forms",
                               } as any)
                             }
-                            className="md:w-3/5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white border-0 transition-all"
+                            className="gp-btn gp-btn--primary gp-btn--sm"
                           >
                             Book Now
-                          </Button>
+                          </button>
                         </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
+                      </div>
+                    </article>
+                  ))}
+            </div>
           </div>
         </section>
 
-        {/* Luxury Day Boarding Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {specialServicesLoading ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  <div className="p-8 lg:p-12 order-2 lg:order-1 space-y-4">
-                    <Skeleton className="h-8 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <div className="grid md:grid-cols-2 gap-3 mt-6">
-                      {[1, 2, 3, 4].map((i) => (
-                        <Skeleton key={i} className="h-5 w-full" />
-                      ))}
-                    </div>
-                    <Skeleton className="h-10 w-40 mt-4" />
-                  </div>
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <Skeleton className="w-full h-full" />
-                  </div>
-                </div>
-              </Card>
-            ) : specialServices.length > 0 ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Content */}
-                  <div className="p-8 lg:p-12 order-2 lg:order-1">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {specialServices[0]?.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {specialServices[0]?.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {specialServices[0]?.features
-                        ?.slice(0, 4)
-                        .map((feature, featureIndex) => (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">
-                              {feature}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${luxuryDayBoarding.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Service
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <ImageWithFallback
-                      src={specialServices[0]?.image_url}
-                      alt={specialServices[0]?.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 right-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${luxuryDayBoarding.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <luxuryDayBoarding.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 left-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${luxuryDayBoarding.gradient} text-white border-0`}
-                      >
-                        {specialServices[0]?.price_range}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Content */}
-                  <div className="p-8 lg:p-12 order-2 lg:order-1">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {luxuryDayBoarding.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {luxuryDayBoarding.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {luxuryDayBoarding.features.map(
-                        (feature, featureIndex) => (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">
-                              {feature}
-                            </span>
-                          </div>
-                        )
-                      )}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${luxuryDayBoarding.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Luxury Boarding
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <ImageWithFallback
-                      src={luxuryDayBoarding.image}
-                      alt={luxuryDayBoarding.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 right-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${luxuryDayBoarding.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <luxuryDayBoarding.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 left-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${luxuryDayBoarding.gradient} text-white border-0`}
-                      >
-                        {luxuryDayBoarding.pricing}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            )}
-          </div>
-        </section>
-
-        {/* Adventurous Walk Section */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {specialServicesLoading ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1">
-                    <Skeleton className="w-full h-full" />
-                  </div>
-                  <div className="p-8 lg:p-12 order-2 space-y-4">
-                    <Skeleton className="h-8 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <div className="grid md:grid-cols-2 gap-3 mt-6">
-                      {[1, 2, 3, 4].map((i) => (
-                        <Skeleton key={i} className="h-5 w-full" />
-                      ))}
-                    </div>
-                    <Skeleton className="h-10 w-40 mt-4" />
-                  </div>
-                </div>
-              </Card>
-            ) : specialServices.length > 1 ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden">
-                    <ImageWithFallback
-                      src={specialServices[1]?.image_url}
-                      alt={specialServices[1]?.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 left-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${adventurousWalk.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <adventurousWalk.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 right-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${adventurousWalk.gradient} text-white border-0`}
-                      >
-                        {specialServices[1]?.price_range}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-8 lg:p-12">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {specialServices[1]?.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {specialServices[1]?.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {specialServices[1]?.features
-                        ?.slice(0, 4)
-                        .map((feature, featureIndex) => (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">
-                              {feature}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${adventurousWalk.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Adventure Walk
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden">
-                    <ImageWithFallback
-                      src={adventurousWalk.image}
-                      alt={adventurousWalk.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 left-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${adventurousWalk.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <adventurousWalk.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 right-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${adventurousWalk.gradient} text-white border-0`}
-                      >
-                        {adventurousWalk.pricing}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-8 lg:p-12">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {adventurousWalk.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {adventurousWalk.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {adventurousWalk.features.map((feature, featureIndex) => (
-                        <div
-                          key={featureIndex}
-                          className="flex items-center gap-2"
-                        >
-                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                          <span className="text-sm text-muted-foreground">
-                            {feature}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${adventurousWalk.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Adventure Walk
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )}
-          </div>
-        </section>
-
-        {/* Playing Sessions Section */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {specialServicesLoading ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  <div className="p-8 lg:p-12 order-2 lg:order-1 space-y-4">
-                    <Skeleton className="h-8 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <div className="grid md:grid-cols-2 gap-3 mt-6">
-                      {[1, 2, 3, 4].map((i) => (
-                        <Skeleton key={i} className="h-5 w-full" />
-                      ))}
-                    </div>
-                    <Skeleton className="h-10 w-40 mt-4" />
-                  </div>
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <Skeleton className="w-full h-full" />
-                  </div>
-                </div>
-              </Card>
-            ) : specialServices.length > 2 ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Content */}
-                  <div className="p-8 lg:p-12 order-2 lg:order-1">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {specialServices[2]?.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {specialServices[2]?.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {specialServices[2]?.features
-                        ?.slice(0, 4)
-                        .map((feature, featureIndex) => (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">
-                              {feature}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${playingSessions.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Session
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <ImageWithFallback
-                      src={specialServices[2]?.image_url}
-                      alt={specialServices[2]?.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 right-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${playingSessions.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <playingSessions.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 left-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${playingSessions.gradient} text-white border-0`}
-                      >
-                        {specialServices[2]?.price_range}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Content */}
-                  <div className="p-8 lg:p-12 order-2 lg:order-1">
-                    <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {playingSessions.title}
-                      </h3>
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                      {playingSessions.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-8">
-                      {playingSessions.features.map((feature, featureIndex) => (
-                        <div
-                          key={featureIndex}
-                          className="flex items-center gap-2"
-                        >
-                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                          <span className="text-sm text-muted-foreground">
-                            {feature}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${playingSessions.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Playing Session
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-2">
-                    <ImageWithFallback
-                      src={playingSessions.image}
-                      alt={playingSessions.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 right-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${playingSessions.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <playingSessions.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 left-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${playingSessions.gradient} text-white border-0`}
-                      >
-                        {playingSessions.pricing}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            )}
-          </div>
-        </section>
-
-        {/* Pet Relocation Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {specialServicesLoading ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  <div className="relative h-64 lg:h-80 overflow-hidden order-1 lg:order-1">
-                    <Skeleton className="w-full h-full" />
-                  </div>
-                  <div className="p-6 lg:p-8 order-2 lg:order-2 space-y-4">
-                    <div className="flex items-center gap-3 mb-3">
-                      <Skeleton className="h-8 w-2/3" />
-                      <Skeleton className="h-6 w-24" />
-                    </div>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <div className="grid md:grid-cols-2 gap-3 mt-6">
-                      {[1, 2, 3, 4].map((i) => (
-                        <Skeleton key={i} className="h-5 w-full" />
-                      ))}
-                    </div>
-                    <Skeleton className="h-10 w-40 mt-4" />
-                  </div>
-                </div>
-              </Card>
-            ) : specialServices.length > 3 ? (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-auto overflow-hidden order-1 lg:order-1">
-                    <ImageWithFallback
-                      src={specialServices[3]?.image_url}
-                      alt={specialServices[3]?.title}
-                      className="w-full h-full object-cover object-center"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 left-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${petRelocation.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <petRelocation.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 right-6">
-                      <Badge
-                        className={`bg-gradient-to-r ${petRelocation.gradient} text-white border-0`}
-                      >
-                        {specialServices[3]?.price_range}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-6 lg:p-8 order-2 lg:order-2">
-                    <div className="flex items-center gap-3 mb-3">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {specialServices[3]?.title}
-                      </h3>
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-4 leading-relaxed">
-                      {specialServices[3]?.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-6">
-                      {specialServices[3]?.features
-                        ?.slice(0, 4)
-                        .map((feature, featureIndex) => (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">
-                              {feature}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-
-                    <Button
-                      onClick={() =>
-                        onNavigate({
-                          page: "contact",
-                          section: "contact-forms",
-                        } as any)
-                      }
-                      className={`bg-gradient-to-r ${petRelocation.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg`}
-                    >
-                      Book Service
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl">
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Image */}
-                  <div className="relative h-64 lg:h-80 overflow-hidden order-1 lg:order-1">
-                    <ImageWithFallback
-                      src={petRelocation.image}
-                      alt={petRelocation.title}
-                      className="w-full h-full object-cover object-center"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute top-6 left-6">
-                      <div
-                        className={`w-16 h-16 bg-gradient-to-br ${petRelocation.gradient} rounded-2xl flex items-center justify-center shadow-lg`}
-                      >
-                        <petRelocation.icon className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                    <div className="absolute bottom-6 right-6">
-                      <Badge className="bg-yellow-500/20 text-yellow-500 border border-yellow-500/30">
-                        {petRelocation.pricing}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-6 lg:p-8 order-2 lg:order-2">
-                    <div className="flex items-center gap-3 mb-3">
-                      <h3 className="text-3xl font-bold text-foreground">
-                        {petRelocation.title}
-                      </h3>
-                      <Badge className="bg-yellow-500/20 text-yellow-500 border border-yellow-500/30">
-                        Coming Soon
-                      </Badge>
-                    </div>
-                    <p className="text-lg text-muted-foreground mb-4 leading-relaxed">
-                      {petRelocation.description}
-                    </p>
-
-                    {/* Features */}
-                    <div className="grid md:grid-cols-2 gap-3 mb-6">
-                      {petRelocation.features.map((feature, featureIndex) => (
-                        <div
-                          key={featureIndex}
-                          className="flex items-center gap-2"
-                        >
-                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                          <span className="text-sm text-muted-foreground">
-                            {feature}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <Button
-                      disabled
-                      className={`bg-gradient-to-r ${petRelocation.gradient} hover:opacity-90 text-white px-6 py-3 rounded-xl shadow-lg opacity-60 cursor-not-allowed`}
-                    >
-                      Coming Soon
-                      <Clock className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )}
+        {/* Signature experiences */}
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow gp-eyebrow--teal">
+                <Crown />
+                Signature Experiences
+              </span>
+              <h2 className="gp-h2">
+                More Ways to <span className="gp-accent">Pamper</span>
+              </h2>
+            </div>
+            <div className="gp-stack" style={{ gap: 32 }}>
+              {renderSpecial(0, luxuryDayBoarding, "Book Service", "Book Luxury Boarding", true)}
+              {renderSpecial(1, adventurousWalk, "Book Adventure Walk", "Book Adventure Walk", false)}
+              {renderSpecial(2, playingSessions, "Book Session", "Book Playing Session", true)}
+              {renderSpecial(3, petRelocation, "Book Service", "Coming Soon", false)}
+            </div>
           </div>
         </section>
 
         {/* Add-On Services */}
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Premium
-                <span className="bg-gradient-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent">
-                  {" "}
-                  Add-Ons
-                </span>
+        <section className="gp-section gp-section--tint">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow">
+                <Star style={{ fill: "currentColor" }} />
+                Extras
+              </span>
+              <h2 className="gp-h2">
+                Premium <span className="gp-accent">Add-Ons</span>
               </h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="gp-lead">
                 Enhance your pet's experience with our premium add-on services.
               </p>
             </div>
 
-            {addonsLoading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[1, 2, 3, 4, 5, 6].map((index) => (
-                  <Card
-                    key={index}
-                    className="bg-card/50 backdrop-blur-sm border-primary/20"
-                  >
-                    <CardHeader>
-                      <Skeleton className="h-6 w-3/4 mb-2" />
-                      <Skeleton className="h-4 w-20" />
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-full" />
+            <div className="gp-grid gp-grid--3">
+              {addonsLoading
+                ? [1, 2, 3, 4, 5, 6].map((index) => (
+                    <div key={index} className="gp-card gp-addon">
+                      <div className="gp-skel" style={{ width: 40, height: 40 }} />
+                      <div className="gp-addon__body">
+                        <div className="gp-skel" style={{ height: 18, width: "70%" }} />
+                        <div className="gp-skel" style={{ height: 14, width: "90%" }} />
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : premiumAddons.length > 0 ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {premiumAddons.map((addon) => (
-                  <Card
-                    key={addon.id}
-                    className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-xl group"
-                  >
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg text-foreground group-hover:text-primary transition-colors">
-                          {addon.title}
-                        </CardTitle>
-                        {addon.status === "coming-soon" ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-yellow-500/20 text-yellow-500 border-yellow-500/30"
-                          >
-                            Coming Soon
-                          </Badge>
-                        ) : addon.status === "inactive" ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-gray-500/20 text-gray-500 border-gray-500/30"
-                          >
-                            Inactive
-                          </Badge>
-                        ) : (
-                          addon.price && (
-                            <Badge
-                              variant="secondary"
-                              className="bg-primary/20 text-primary"
-                            >
-                              {addon.price}
-                            </Badge>
-                          )
-                        )}
+                    </div>
+                  ))
+                : (premiumAddons.length > 0
+                    ? premiumAddons.map((addon) => ({
+                        key: addon.id,
+                        title: addon.title,
+                        description: addon.description,
+                        price: addon.price,
+                        status: addon.status,
+                      }))
+                    : addOnServices.map((addon, index) => ({
+                        key: index,
+                        title: addon.name,
+                        description: addon.description,
+                        price: addon.price,
+                        status: addon.comingSoon ? "coming-soon" : "active",
+                      }))
+                  ).map((addon) => (
+                    <div key={addon.key} className="gp-card gp-card--hover gp-addon">
+                      <span className="gp-icon-tile gp-icon-tile--sm">
+                        <Star />
+                      </span>
+                      <div className="gp-addon__body">
+                        <div className="gp-addon__top">
+                          <h3 className="gp-h4" style={{ fontSize: "1.05rem" }}>
+                            {addon.title}
+                          </h3>
+                          {addon.status === "coming-soon" ? (
+                            <span className="gp-pill gp-pill--sun">Coming Soon</span>
+                          ) : addon.status === "inactive" ? (
+                            <span className="gp-pill gp-pill--muted">Inactive</span>
+                          ) : (
+                            addon.price && <span className="gp-pill gp-pill--orange">{addon.price}</span>
+                          )}
+                        </div>
+                        <p className="gp-small">{addon.description}</p>
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-muted-foreground">
-                        {addon.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {addOnServices.map((addon, index) => (
-                  <Card
-                    key={index}
-                    className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-xl group"
-                  >
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg text-foreground group-hover:text-primary transition-colors">
-                          {addon.name}
-                        </CardTitle>
-                        {addon.comingSoon ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-yellow-500/20 text-yellow-500 border-yellow-500/30"
-                          >
-                            Coming Soon
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="secondary"
-                            className="bg-primary/20 text-primary"
-                          >
-                            {addon.price}
-                          </Badge>
-                        )}
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-muted-foreground">
-                        {addon.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+                    </div>
+                  ))}
+            </div>
           </div>
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Ready to Spoil Your
-              <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                {" "}
-                Furry Friend?
-              </span>
-            </h2>
-            <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Book a consultation today and let us create a personalized care
-              plan for your beloved pet.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                onClick={() =>
-                  onNavigate({
-                    page: "contact",
-                    section: "contact-forms",
-                  } as any)
-                }
-                size="lg"
-                className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white px-8 py-4 rounded-2xl shadow-xl"
-              >
-                Schedule Consultation
-              </Button>
-              <Button
-                onClick={() =>
-                  onNavigate({ page: "gallery", section: "gallery-top" } as any)
-                }
-                variant="outline"
-                size="lg"
-                className="border-2 border-primary/30 hover:border-primary px-8 py-4 rounded-2xl backdrop-blur-sm"
-              >
-                View Our Facilities
-              </Button>
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-cta gp-paws">
+              <h2 className="gp-h2">
+                Ready to Spoil Your <span className="gp-accent">Furry Friend?</span>
+              </h2>
+              <p className="gp-lead">
+                Book a consultation today and let us create a personalized care
+                plan for your beloved pet.
+              </p>
+              <div className="gp-row gp-row--center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      page: "contact",
+                      section: "contact-forms",
+                    } as any)
+                  }
+                  className="gp-btn gp-btn--primary gp-btn--lg"
+                >
+                  Schedule Consultation
+                  <ArrowRight className="gp-btn__arrow" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({ page: "gallery", section: "gallery-top" } as any)
+                  }
+                  className="gp-btn gp-btn--ghost-light gp-btn--lg"
+                >
+                  View Our Facilities
+                </button>
+              </div>
             </div>
           </div>
         </section>

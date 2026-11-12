@@ -11,21 +11,13 @@ import {
   Shield,
   Star,
   AlertCircle,
+  ArrowRight,
+  Plus,
 } from "lucide-react";
 import { Helmet } from "react-helmet";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
-import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
-import { Badge } from "../ui/badge";
-import { Skeleton } from "../ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { PageType } from "../Router";
 
@@ -447,6 +439,15 @@ ${formData.message || "None provided"}`
   const displayQuickFacts =
     quickFacts.length > 0 ? quickFacts : fallbackQuickFacts;
 
+  const methodTints = ["gp-icon-tile--teal", "", "gp-icon-tile--berry"];
+
+  const errorBox = error && (
+    <div className="gp-alert gp-alert--error" role="alert">
+      <AlertCircle />
+      <span>{error}</span>
+    </div>
+  );
+
   return (
     <>
       <Helmet>
@@ -463,22 +464,19 @@ ${formData.message || "None provided"}`
           content="Googlypet, Googly pet, Googlypet grooming, Googlypet pet grooming, Googlypet Surajpur, Googlypet Greater Noida, Googlypet Noida, Googlypet dog grooming, Googlypet cat grooming, Googlypet pet salon, Googlypet pet spa, Best pet grooming in Greater Noida, Best pet grooming in Noida, Pet grooming Surajpur, Pet grooming Greater Noida, Pet grooming Noida, Dog spa Greater Noida, Cat grooming Greater Noida, Mobile pet grooming Greater Noida, Home pet grooming Surajpur, Googlypet reviews, Googlypet price list, Googlypet contact number"
         />
       </Helmet>
-      <div className="min-h-screen pt-8 w-full overflow-x-hidden">
+      <div style={{ width: "100%", overflowX: "hidden" }}>
         {/* Hero Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/20 to-cyan-900/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <Badge className="bg-violet-500/20 text-violet-400 border-violet-500/30 mb-6">
-                <Phone className="w-4 h-4 mr-2" />
+        <section className="gp-page-hero">
+          <div className="gp-container">
+            <div className="gp-page-hero__head">
+              <span className="gp-eyebrow gp-reveal">
+                <Phone />
                 Get in Touch
-              </Badge>
-              <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6">
-                Let's Start Your Pet's
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent block">
-                  Journey with Us
-                </span>
+              </span>
+              <h1 className="gp-h1 gp-reveal gp-reveal--2">
+                Let's Start Your Pet's <span className="gp-scribble">Journey with Us</span>
               </h1>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              <p className="gp-lead gp-reveal gp-reveal--3">
                 Ready to give your furry friend the premium care they deserve?
                 We're here to answer your questions and help you get started
                 with our exceptional services.
@@ -486,903 +484,653 @@ ${formData.message || "None provided"}`
             </div>
 
             {/* Contact Methods Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+            <div className="gp-grid gp-grid--3 gp-reveal gp-reveal--4">
               {contactMethods.length === 0
-                ? // Skeleton loaders
-                  [1, 2, 3].map((index) => (
-                    <Card
-                      key={index}
-                      className="bg-card/50 backdrop-blur-sm border-primary/20 text-center"
-                    >
-                      <CardHeader>
-                        <Skeleton className="w-16 h-16 bg-accent rounded-2xl mx-auto mb-4" />
-                        <Skeleton className="h-5 w-24 mx-auto" />
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <Skeleton className="h-4 w-32 mx-auto" />
-                        <Skeleton className="h-3 w-28 mx-auto" />
-                        <Skeleton className="h-3 w-24 mx-auto" />
-                        <Skeleton className="h-8 w-full mt-3 rounded" />
-                      </CardContent>
-                    </Card>
+                ? [1, 2, 3].map((index) => (
+                    <div key={index} className="gp-card gp-contact-method">
+                      <div className="gp-skel" style={{ width: 52, height: 52, borderRadius: 16 }} />
+                      <div className="gp-skel" style={{ height: 18, width: "40%" }} />
+                      <div className="gp-skel" style={{ height: 22, width: "75%" }} />
+                      <div className="gp-skel" style={{ height: 14, width: "60%" }} />
+                      <div className="gp-skel" style={{ height: 44, width: "100%", borderRadius: 999 }} />
+                    </div>
                   ))
-                : // Actual contact methods
-                  contactMethods.map((method, index) => (
-                    <Card
-                      key={index}
-                      className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-2xl group text-center"
-                    >
-                      <CardHeader>
-                        <div
-                          className={`w-16 h-16 bg-gradient-to-br ${method.gradient} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}
-                        >
-                          <method.icon className="w-8 h-8 text-white" />
-                        </div>
-                        <CardTitle className="text-lg text-foreground">
+                : contactMethods.map((method, index) => (
+                    <div key={index} className="gp-card gp-card--hover gp-contact-method">
+                      <div className="gp-row" style={{ justifyContent: "space-between" }}>
+                        <span className={`gp-icon-tile ${methodTints[index % methodTints.length]}`}>
+                          <method.icon />
+                        </span>
+                        <span className="gp-small" style={{ fontWeight: 700 }}>
                           {method.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-2">
-                        <div className="font-semibold text-foreground text-sm break-words">
-                          {method.primary}
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {method.secondary}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
+                        </span>
+                      </div>
+                      <div className="gp-stack" style={{ gap: 4 }}>
+                        <div className="gp-contact-method__primary">{method.primary}</div>
+                        <div className="gp-small">{method.secondary}</div>
+                        <div className="gp-small" style={{ fontSize: "0.8rem" }}>
                           {method.tertiary}
                         </div>
-                        <Button
-                          onClick={method.onClick}
-                          variant="outline"
-                          size="sm"
-                          className="w-full mt-3 border-primary/30 hover:border-primary"
-                        >
-                          {method.action}
-                        </Button>
-                      </CardContent>
-                    </Card>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={method.onClick}
+                        className="gp-btn gp-btn--outline gp-btn--sm gp-btn--block"
+                      >
+                        {method.action}
+                        <ArrowRight className="gp-btn__arrow" />
+                      </button>
+                    </div>
                   ))}
             </div>
           </div>
         </section>
 
         {/* Main Contact Section */}
-        <section className="py-20" data-section="contact-forms">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-3 gap-6 md:gap-8 lg:gap-12">
+        <section className="gp-section gp-section--white" data-section="contact-forms">
+          <div className="gp-container">
+            <div className="gp-contact-layout">
               {/* Contact Forms */}
-              <div className="lg:col-span-2" ref={contactFormsRef}>
-                <Tabs
-                  value={activeForm}
-                  onValueChange={setActiveForm}
-                  className="w-full"
-                >
-                  <TabsList className="inline-flex w-full sm:w-auto gap-0.5 sm:gap-1 bg-card/50 backdrop-blur-sm border border-primary/20 rounded-full p-1 mb-3 sm:mb-6">
-                    <TabsTrigger
-                      value="contact"
-                      className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
-                    >
-                      <MessageSquare className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
-                      <span className="hidden xs:inline">General</span>
+              <div ref={contactFormsRef}>
+                <Tabs value={activeForm} onValueChange={setActiveForm} className="w-full">
+                  <TabsList className="gp-tabs-list">
+                    <TabsTrigger value="contact" className="gp-tab">
+                      <MessageSquare />
+                      General
                     </TabsTrigger>
-                    <TabsTrigger
-                      value="booking"
-                      className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-violet-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
-                    >
-                      <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
-                      <span className="hidden xs:inline">Booking</span>
+                    <TabsTrigger value="booking" className="gp-tab">
+                      <Calendar />
+                      Booking
                     </TabsTrigger>
-                    <TabsTrigger
-                      value="emergency"
-                      className="h-7 sm:h-8 px-1.5 sm:px-3 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white transition-all duration-300 text-[10px] sm:text-xs md:text-sm"
-                    >
-                      <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
-                      <span className="hidden xs:inline">Emergency</span>
+                    <TabsTrigger value="emergency" className="gp-tab gp-tab--emergency">
+                      <Shield />
+                      Emergency
                     </TabsTrigger>
                   </TabsList>
 
                   {/* General Contact Form */}
                   <TabsContent value="contact">
-                    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:min-h-[600px]">
-                      <CardHeader className="pb-3 sm:pb-4 md:pb-6 lg:pb-8">
-                        <CardTitle className="text-base sm:text-lg md:text-xl lg:text-2xl text-foreground">
-                          Contact Us
-                        </CardTitle>
-                        <CardDescription className="text-xs sm:text-sm md:text-base mt-2 sm:mt-3 md:mt-4">
+                    <div className="gp-card gp-form-card">
+                      <div className="gp-form-card__head">
+                        <h2 className="gp-h3">Contact Us</h2>
+                        <p className="gp-body">
                           Fill out the form below and we'll get back to you
                           within 2 hours.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="px-3 sm:px-4 md:px-6">
-                        <div>
-                          {error && (
-                            <div className="mb-4 sm:mb-6 p-2 sm:p-4 bg-red-50/50 border border-red-200 rounded-lg backdrop-blur-sm">
-                              <p className="text-red-600 text-xs sm:text-sm">
-                                {error}
-                              </p>
-                            </div>
-                          )}
-                          {isSubmitted ? (
-                            <div className="text-center py-6 sm:py-8 md:py-12">
-                              <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 text-green-500 mx-auto mb-2 sm:mb-3 md:mb-4" />
-                              <h3 className="text-base sm:text-lg md:text-xl font-semibold text-foreground mb-1 sm:mb-2">
-                                Thank You!
-                              </h3>
-                              <p className="text-xs sm:text-sm md:text-base text-muted-foreground">
-                                Your message has been sent successfully.
-                              </p>
-                            </div>
-                          ) : (
-                            <form
-                              onSubmit={handleSubmit}
-                              className="space-y-4 sm:space-y-5 md:space-y-7 lg:space-y-9"
-                            >
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
-                                <div>
-                                  <Label
-                                    htmlFor="name"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Your Name *
-                                  </Label>
-                                  <Input
-                                    id="name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    placeholder="John Doe"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="email"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Email Address *
-                                  </Label>
-                                  <Input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    placeholder="john@example.com"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
-                                <div>
-                                  <Label
-                                    htmlFor="phone"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Phone Number
-                                  </Label>
-                                  <Input
-                                    id="phone"
-                                    name="phone"
-                                    type="tel"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    placeholder="(555) 123-4567"
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="dogName"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Pet's Name
-                                  </Label>
-                                  <Input
-                                    id="dogName"
-                                    name="dogName"
-                                    value={formData.dogName}
-                                    onChange={handleChange}
-                                    placeholder="Max"
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                              </div>
-
-                              <div>
-                                <Label
-                                  htmlFor="message"
-                                  className="text-xs sm:text-sm md:text-base"
-                                >
-                                  Message *
-                                </Label>
-                                <Textarea
-                                  id="message"
-                                  name="message"
-                                  value={formData.message}
-                                  onChange={handleChange}
-                                  placeholder="Tell us about your pet and what you're looking for..."
-                                  rows={3}
-                                  className="mt-1 text-xs sm:text-sm md:text-base resize-none md:min-h-[120px] lg:min-h-[150px]"
-                                />
-                              </div>
-
-                              <Button
-                                type="submit"
-                                size="sm"
-                                disabled={isLoading}
-                                className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white py-2 sm:py-2.5 md:py-3 lg:py-4 rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg text-xs sm:text-sm md:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                {isLoading ? (
-                                  <>
-                                    <svg
-                                      className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                    >
-                                      <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                      ></circle>
-                                      <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                      ></path>
-                                    </svg>
-                                    Sending...
-                                  </>
-                                ) : (
-                                  <>
-                                    <Send className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 mr-1 sm:mr-2" />
-                                    Send Message
-                                  </>
-                                )}
-                              </Button>
-                            </form>
-                          )}
+                        </p>
+                      </div>
+                      {errorBox}
+                      {isSubmitted ? (
+                        <div className="gp-success">
+                          <span className="gp-success__icon">
+                            <CheckCircle />
+                          </span>
+                          <h3 className="gp-h3">Thank You!</h3>
+                          <p className="gp-body">Your message has been sent successfully.</p>
                         </div>
-                      </CardContent>
-                    </Card>
+                      ) : (
+                        <form onSubmit={handleSubmit} className="gp-form">
+                          <div className="gp-form-grid gp-form-grid--2">
+                            <div className="gp-field">
+                              <Label htmlFor="name" className="gp-label">
+                                Your Name <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                placeholder="John Doe"
+                                required
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="email" className="gp-label">
+                                Email Address <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="john@example.com"
+                                required
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="phone" className="gp-label">
+                                Phone Number
+                              </Label>
+                              <Input
+                                id="phone"
+                                name="phone"
+                                type="tel"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                placeholder="(555) 123-4567"
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="dogName" className="gp-label">
+                                Pet's Name
+                              </Label>
+                              <Input
+                                id="dogName"
+                                name="dogName"
+                                value={formData.dogName}
+                                onChange={handleChange}
+                                placeholder="Max"
+                                className="gp-input"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="gp-field">
+                            <Label htmlFor="message" className="gp-label">
+                              Message <span className="gp-req">*</span>
+                            </Label>
+                            <Textarea
+                              id="message"
+                              name="message"
+                              value={formData.message}
+                              onChange={handleChange}
+                              placeholder="Tell us about your pet and what you're looking for..."
+                              rows={5}
+                              className="gp-textarea"
+                            />
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="gp-btn gp-btn--primary gp-btn--lg gp-btn--block"
+                          >
+                            {isLoading ? (
+                              <>
+                                <span className="gp-spinner" aria-hidden="true" />
+                                Sending...
+                              </>
+                            ) : (
+                              <>
+                                <Send />
+                                Send Message
+                              </>
+                            )}
+                          </button>
+                        </form>
+                      )}
+                    </div>
                   </TabsContent>
 
                   {/* Booking Form */}
                   <TabsContent value="booking">
-                    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-xl min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:min-h-[600px]">
-                      <CardHeader className="pb-3 sm:pb-4 md:pb-6 lg:pb-8">
-                        <CardTitle className="text-base sm:text-lg md:text-xl lg:text-2xl text-foreground">
-                          Book a Service
-                        </CardTitle>
-                        <CardDescription className="text-xs sm:text-sm md:text-base mt-2 sm:mt-3 md:mt-4">
+                    <div className="gp-card gp-form-card">
+                      <div className="gp-form-card__head">
+                        <h2 className="gp-h3">Book a Service</h2>
+                        <p className="gp-body">
                           Schedule a service or consultation. We'll confirm your
                           appointment within 2 hours.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="px-3 sm:px-4 md:px-6">
-                        {error && (
-                          <div className="mb-4 sm:mb-6 p-2 sm:p-4 bg-red-50 border-2 border-red-500 rounded-lg backdrop-blur-sm shadow-lg">
-                            <div className="flex items-center gap-2 sm:gap-3">
-                              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 shrink-0" />
-                              <p className="text-red-700 font-semibold text-xs sm:text-sm">
-                                {error}
-                              </p>
+                        </p>
+                      </div>
+                      {errorBox}
+                      {isSubmitted ? (
+                        <div className="gp-success">
+                          <span className="gp-success__icon">
+                            <CheckCircle />
+                          </span>
+                          <h3 className="gp-h3">Booking Received!</h3>
+                          <p className="gp-body">We'll confirm your appointment within 2 hours.</p>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleSubmit} className="gp-form">
+                          <div className="gp-form-grid gp-form-grid--2">
+                            <div className="gp-field">
+                              <Label htmlFor="bookingName" className="gp-label">
+                                Your Name <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="bookingName"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                placeholder="John Doe"
+                                required
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="bookingEmail" className="gp-label">
+                                Email Address <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="bookingEmail"
+                                name="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="you@example.com"
+                                required
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="bookingPhone" className="gp-label">
+                                Phone Number <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="bookingPhone"
+                                name="phone"
+                                type="tel"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                placeholder="+91 1234567890"
+                                pattern="[+]?[0-9]{10,13}"
+                                title="Please enter a valid phone number"
+                                required
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="bookingDogName" className="gp-label">
+                                Pet's Name <span className="gp-req">*</span>
+                              </Label>
+                              <Input
+                                id="bookingDogName"
+                                name="dogName"
+                                value={formData.dogName}
+                                onChange={handleChange}
+                                placeholder="Max"
+                                required
+                                className="gp-input"
+                              />
                             </div>
                           </div>
-                        )}
-                        <div>
-                          {isSubmitted ? (
-                            <div className="text-center py-6 sm:py-8 md:py-12">
-                              <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 text-green-500 mx-auto mb-2 sm:mb-3 md:mb-4" />
-                              <h3 className="text-base sm:text-lg md:text-xl font-semibold text-foreground mb-1 sm:mb-2">
-                                Booking Received!
-                              </h3>
-                              <p className="text-xs sm:text-sm md:text-base text-muted-foreground">
-                                We'll confirm your appointment within 2 hours.
-                              </p>
+
+                          <div className="gp-form-grid gp-form-grid--3">
+                            <div className="gp-field">
+                              <Label htmlFor="dogBreed" className="gp-label">
+                                Breed
+                              </Label>
+                              <Input
+                                id="dogBreed"
+                                name="dogBreed"
+                                value={formData.dogBreed}
+                                onChange={handleChange}
+                                placeholder="Golden Retriever"
+                                className="gp-input"
+                              />
                             </div>
-                          ) : (
-                            <form
-                              onSubmit={handleSubmit}
-                              className="space-y-4 sm:space-y-5 md:space-y-7 lg:space-y-9"
-                            >
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 md:gap-7">
-                                <div>
-                                  <Label
-                                    htmlFor="bookingName"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Your Name *
-                                  </Label>
-                                  <Input
-                                    id="bookingName"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    placeholder="John Doe"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="bookingEmail"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Email Address *
-                                  </Label>
-                                  <Input
-                                    id="bookingEmail"
-                                    name="email"
-                                    type="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    placeholder="you@example.com"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="bookingPhone"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Phone Number *
-                                  </Label>
-                                  <Input
-                                    id="bookingPhone"
-                                    name="phone"
-                                    type="tel"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    placeholder="+91 1234567890"
-                                    pattern="[+]?[0-9]{10,13}"
-                                    title="Please enter a valid phone number"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="bookingDogName"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Pet's Name *
-                                  </Label>
-                                  <Input
-                                    id="bookingDogName"
-                                    name="dogName"
-                                    value={formData.dogName}
-                                    onChange={handleChange}
-                                    placeholder="Max"
-                                    required
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 md:gap-7">
-                                <div>
-                                  <Label
-                                    htmlFor="dogBreed"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Breed
-                                  </Label>
-                                  <Input
-                                    id="dogBreed"
-                                    name="dogBreed"
-                                    value={formData.dogBreed}
-                                    onChange={handleChange}
-                                    placeholder="Golden Retriever"
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="dogAge"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Age
-                                  </Label>
-                                  <Input
-                                    id="dogAge"
-                                    name="dogAge"
-                                    value={formData.dogAge}
-                                    onChange={handleChange}
-                                    placeholder="2 years"
-                                    className="mt-1 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm"
-                                  />
-                                </div>
-                                <div className="sm:col-span-2 md:col-span-1">
-                                  <Label
-                                    htmlFor="service"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Service *
-                                  </Label>
-                                  <select
-                                    id="service"
-                                    name="service"
-                                    value={formData.service}
-                                    onChange={handleChange}
-                                    required
-                                    className="mt-1 w-full h-8 sm:h-9 md:h-10 lg:h-12 px-2 sm:px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-xs sm:text-sm md:text-base"
-                                  >
-                                    <option value="">Select a service</option>
-                                    <option value="bath-brush">
-                                      Bath and Brush
-                                    </option>
-                                    <option value="full-grooming">
-                                      Full Grooming
-                                    </option>
-                                    <option value="haircut">Hair Cut</option>
-                                    <option value="pet-park">Pet Park</option>
-                                    <option value="night-stay">
-                                      Night Stay
-                                    </option>
-                                    <option value="daycare">Daycare</option>
-                                    <option value="luxury-day-boarding">
-                                      Luxury Day Boarding
-                                    </option>
-                                    <option value="adventure-walk">
-                                      Adventure Walk
-                                    </option>
-                                    <option value="playing-session">
-                                      Playing Session
-                                    </option>
-                                    <option value="consultation">
-                                      Consultation
-                                    </option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 sm:gap-5 md:gap-7">
-                                <div>
-                                  <Label
-                                    htmlFor="premiumAddons"
-                                    className="text-xs sm:text-sm md:text-base"
-                                  >
-                                    Premium Add-ons (Optional)
-                                  </Label>
-                                  <select
-                                    id="premiumAddons"
-                                    name="premiumAddons"
-                                    value={formData.premiumAddons}
-                                    onChange={handleChange}
-                                    className="mt-1 w-full h-8 sm:h-9 md:h-10 lg:h-12 px-2 sm:px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-xs sm:text-sm md:text-base"
-                                  >
-                                    <option value="">No add-ons</option>
-                                    <option value="photo-video">
-                                      Photo and Video Package
-                                    </option>
-                                    <option value="special-diet">
-                                      Special Diet Preparation
-                                    </option>
-                                    <option value="spa-bath">
-                                      Spa Bath Upgrade
-                                    </option>
-                                    <option value="extended-play">
-                                      Extended Play Time
-                                    </option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 md:gap-6">
-                                <div>
-                                  <Label
-                                    htmlFor="preferredDate"
-                                    className="text-sm sm:text-base"
-                                  >
-                                    Preferred Date
-                                  </Label>
-                                  <Input
-                                    id="preferredDate"
-                                    name="preferredDate"
-                                    type="date"
-                                    value={formData.preferredDate}
-                                    onChange={handleChange}
-                                    className="mt-1 h-10 sm:h-12"
-                                  />
-                                </div>
-                                <div>
-                                  <Label
-                                    htmlFor="preferredTime"
-                                    className="text-sm sm:text-base"
-                                  >
-                                    Preferred Time
-                                  </Label>
-                                  <select
-                                    id="preferredTime"
-                                    name="preferredTime"
-                                    value={formData.preferredTime}
-                                    onChange={handleChange}
-                                    className="mt-1 w-full h-10 sm:h-12 px-3 border border-input bg-input-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-sm sm:text-base"
-                                  >
-                                    <option value="">Select time</option>
-                                    <option value="morning">
-                                      Morning (7AM - 12PM)
-                                    </option>
-                                    <option value="afternoon">
-                                      Afternoon (12PM - 5PM)
-                                    </option>
-                                    <option value="evening">
-                                      Evening (5PM - 7PM)
-                                    </option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              <div>
-                                <Label
-                                  htmlFor="bookingMessage"
-                                  className="text-sm sm:text-base"
-                                >
-                                  Special Requests
-                                </Label>
-                                <Textarea
-                                  id="bookingMessage"
-                                  name="message"
-                                  value={formData.message}
-                                  onChange={handleChange}
-                                  placeholder="Any special needs, allergies, or requests..."
-                                  rows={4}
-                                  className="mt-1 sm:rows-5 lg:rows-6 md:min-h-[120px] lg:min-h-[150px]"
-                                />
-                              </div>
-
-                              <Button
-                                type="submit"
-                                size="lg"
-                                disabled={isLoading}
-                                className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white py-4 sm:py-5 lg:py-6 rounded-2xl shadow-xl text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                            <div className="gp-field">
+                              <Label htmlFor="dogAge" className="gp-label">
+                                Age
+                              </Label>
+                              <Input
+                                id="dogAge"
+                                name="dogAge"
+                                value={formData.dogAge}
+                                onChange={handleChange}
+                                placeholder="2 years"
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="service" className="gp-label">
+                                Service <span className="gp-req">*</span>
+                              </Label>
+                              <select
+                                id="service"
+                                name="service"
+                                value={formData.service}
+                                onChange={handleChange}
+                                required
+                                className="gp-select"
                               >
-                                {isLoading ? (
-                                  <>
-                                    <svg
-                                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                    >
-                                      <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                      ></circle>
-                                      <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                      ></path>
-                                    </svg>
-                                    Scheduling...
-                                  </>
-                                ) : (
-                                  <>
-                                    <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                                    Schedule Appointment
-                                  </>
-                                )}
-                              </Button>
-                            </form>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
+                                <option value="">Select a service</option>
+                                <option value="bath-brush">Bath and Brush</option>
+                                <option value="full-grooming">Full Grooming</option>
+                                <option value="haircut">Hair Cut</option>
+                                <option value="pet-park">Pet Park</option>
+                                <option value="night-stay">Night Stay</option>
+                                <option value="daycare">Daycare</option>
+                                <option value="luxury-day-boarding">Luxury Day Boarding</option>
+                                <option value="adventure-walk">Adventure Walk</option>
+                                <option value="playing-session">Playing Session</option>
+                                <option value="consultation">Consultation</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="gp-field">
+                            <Label htmlFor="premiumAddons" className="gp-label">
+                              Premium Add-ons (Optional)
+                            </Label>
+                            <select
+                              id="premiumAddons"
+                              name="premiumAddons"
+                              value={formData.premiumAddons}
+                              onChange={handleChange}
+                              className="gp-select"
+                            >
+                              <option value="">No add-ons</option>
+                              <option value="photo-video">Photo and Video Package</option>
+                              <option value="special-diet">Special Diet Preparation</option>
+                              <option value="spa-bath">Spa Bath Upgrade</option>
+                              <option value="extended-play">Extended Play Time</option>
+                            </select>
+                          </div>
+
+                          <div className="gp-form-grid gp-form-grid--2">
+                            <div className="gp-field">
+                              <Label htmlFor="preferredDate" className="gp-label">
+                                Preferred Date
+                              </Label>
+                              <Input
+                                id="preferredDate"
+                                name="preferredDate"
+                                type="date"
+                                value={formData.preferredDate}
+                                onChange={handleChange}
+                                className="gp-input"
+                              />
+                            </div>
+                            <div className="gp-field">
+                              <Label htmlFor="preferredTime" className="gp-label">
+                                Preferred Time
+                              </Label>
+                              <select
+                                id="preferredTime"
+                                name="preferredTime"
+                                value={formData.preferredTime}
+                                onChange={handleChange}
+                                className="gp-select"
+                              >
+                                <option value="">Select time</option>
+                                <option value="morning">Morning (7AM - 12PM)</option>
+                                <option value="afternoon">Afternoon (12PM - 5PM)</option>
+                                <option value="evening">Evening (5PM - 7PM)</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="gp-field">
+                            <Label htmlFor="bookingMessage" className="gp-label">
+                              Special Requests
+                            </Label>
+                            <Textarea
+                              id="bookingMessage"
+                              name="message"
+                              value={formData.message}
+                              onChange={handleChange}
+                              placeholder="Any special needs, allergies, or requests..."
+                              rows={4}
+                              className="gp-textarea"
+                            />
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="gp-btn gp-btn--primary gp-btn--lg gp-btn--block"
+                          >
+                            {isLoading ? (
+                              <>
+                                <span className="gp-spinner" aria-hidden="true" />
+                                Scheduling...
+                              </>
+                            ) : (
+                              <>
+                                <Calendar />
+                                Schedule Appointment
+                              </>
+                            )}
+                          </button>
+                        </form>
+                      )}
+                    </div>
                   </TabsContent>
 
                   {/* Emergency Contact */}
                   <TabsContent value="emergency">
-                    <Card className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-500/30 shadow-xl min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
-                      <CardHeader className="pb-4 sm:pb-6 lg:pb-8">
-                        <CardTitle className="text-xl sm:text-2xl text-foreground flex items-center gap-2">
-                          <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-red-500" />
+                    <div className="gp-card gp-emergency gp-stack" style={{ gap: 24 }}>
+                      <div className="gp-form-card__head" style={{ marginBottom: 0 }}>
+                        <h2 className="gp-h3 gp-row" style={{ gap: 10 }}>
+                          <span className="gp-icon-tile gp-icon-tile--sm gp-icon-tile--berry">
+                            <Shield />
+                          </span>
                           Emergency Contact
-                        </CardTitle>
-                        <CardDescription className="text-sm sm:text-base mt-2 sm:mt-3 md:mt-4">
+                        </h2>
+                        <p className="gp-body">
                           For immediate assistance or pet emergencies, use these
                           priority contact methods.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4 sm:space-y-6 lg:space-y-8">
-                        <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                          <Card className="bg-red-500/10 border-red-500/30">
-                            <CardContent className="p-4 sm:p-6 lg:p-8 text-center">
-                              <div>
-                                <Phone className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-red-500 mx-auto mb-2 sm:mb-3 lg:mb-4" />
-                                <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2 sm:mb-3">
-                                  Emergency Hotline
-                                </h3>
-                                <div className="text-lg sm:text-xl lg:text-2xl font-bold text-red-500 mb-1 sm:mb-2">
-                                  +91 8265838679
-                                </div>
-                                <div className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 lg:mb-4">
-                                  Available 24/7
-                                </div>
-                                <Button
-                                  asChild
-                                  className="w-full mt-1 sm:mt-2 bg-red-500 hover:bg-red-600 h-9 sm:h-10 lg:h-12 text-xs sm:text-sm"
-                                >
-                                  <a href="tel:+918265838679">
-                                    Call Emergency Line
-                                  </a>
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
+                        </p>
+                      </div>
 
-                          <Card className="bg-orange-500/10 border-orange-500/30">
-                            <CardContent className="p-4 sm:p-6 lg:p-8 text-center">
-                              <div>
-                                <MessageSquare className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-orange-500 mx-auto mb-2 sm:mb-3 lg:mb-4" />
-                                <h3 className="text-sm sm:text-base font-semibold text-foreground mb-2 sm:mb-3">
-                                  Urgent Text Line
-                                </h3>
-                                <div className="text-lg sm:text-xl lg:text-2xl font-bold text-orange-500 mb-1 sm:mb-2">
-                                  +91 8265838679
-                                </div>
-                                <div className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 lg:mb-4">
-                                  Response within 5 min
-                                </div>
-                                <Button
-                                  asChild
-                                  className="w-full mt-1 sm:mt-2 bg-orange-500 hover:bg-orange-600 h-9 sm:h-10 lg:h-12 text-xs sm:text-sm"
-                                >
-                                  <a
-                                    href="https://wa.me/918265838679?text=I%20need%20an%20emergency%20service"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    Send Urgent Text
-                                  </a>
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
+                      <div className="gp-form-grid gp-form-grid--2">
+                        <div className="gp-emergency__card">
+                          <span className="gp-icon-tile gp-icon-tile--berry">
+                            <Phone />
+                          </span>
+                          <h3 className="gp-h4">Emergency Hotline</h3>
+                          <div className="gp-emergency__num">+91 8265838679</div>
+                          <div className="gp-small">Available 24/7</div>
+                          <a href="tel:+918265838679" className="gp-btn gp-btn--danger gp-btn--block" style={{ marginTop: 6 }}>
+                            Call Emergency Line
+                          </a>
                         </div>
 
-                        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8">
-                          <h4 className="text-sm sm:text-base font-semibold text-foreground mb-3 sm:mb-4 flex items-center gap-2">
-                            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 flex-shrink-0" />
-                            What Constitutes an Emergency?
-                          </h4>
-                          <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-muted-foreground">
-                            <li>
-                              • Pet injury or illness requiring immediate
-                              attention
-                            </li>
-                            <li>
-                              • Difficulty breathing, choking, or
-                              unconsciousness
-                            </li>
-                            <li>• Severe allergic reactions or poisoning</li>
-                            <li>
-                              • Behavioral emergencies or aggression incidents
-                            </li>
-                            <li>
-                              • Any situation where your pet needs immediate
-                              medical care
-                            </li>
-                          </ul>
+                        <div className="gp-emergency__card">
+                          <span className="gp-icon-tile gp-icon-tile--leaf">
+                            <MessageSquare />
+                          </span>
+                          <h3 className="gp-h4">Urgent Text Line</h3>
+                          <div className="gp-emergency__num" style={{ color: "var(--gp-leaf)" }}>
+                            +91 8265838679
+                          </div>
+                          <div className="gp-small">Response within 5 min</div>
+                          <a
+                            href="https://wa.me/918265838679?text=I%20need%20an%20emergency%20service"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="gp-btn gp-btn--whatsapp gp-btn--block"
+                            style={{ marginTop: 6 }}
+                          >
+                            Send Urgent Text
+                          </a>
                         </div>
-                      </CardContent>
-                    </Card>
+                      </div>
+
+                      <div className="gp-note">
+                        <h4 className="gp-h4 gp-row" style={{ gap: 8, fontSize: "1rem" }}>
+                          <AlertCircle style={{ width: 18, height: 18, color: "#b77900" }} />
+                          What Constitutes an Emergency?
+                        </h4>
+                        <ul>
+                          <li>Pet injury or illness requiring immediate attention</li>
+                          <li>Difficulty breathing, choking, or unconsciousness</li>
+                          <li>Severe allergic reactions or poisoning</li>
+                          <li>Behavioral emergencies or aggression incidents</li>
+                          <li>Any situation where your pet needs immediate medical care</li>
+                        </ul>
+                      </div>
+                    </div>
                   </TabsContent>
                 </Tabs>
               </div>
-              {/* Sidebar Information */}
-              <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-                {/* Hours */}
-                <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
-                  <CardHeader className="pb-3 sm:pb-4 lg:pb-6">
-                    <CardTitle className="text-lg sm:text-xl text-foreground flex items-center gap-2">
-                      <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
-                      Hours of Operation
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2 sm:space-y-3">
-                    {hours.map((schedule, index) => (
-                      <div
-                        key={index}
-                        className="flex justify-between items-center gap-2"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm sm:text-base font-medium text-foreground truncate">
-                            {schedule.day}
-                          </div>
-                          <div className="text-xs sm:text-sm text-muted-foreground truncate">
-                            {schedule.hours}
-                          </div>
-                        </div>
-                        <Badge
-                          variant={
-                            schedule.status === "Open" ? "default" : "secondary"
-                          }
-                          className="flex-shrink-0 text-xs sm:text-sm"
-                        >
-                          {schedule.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
 
-                {/* Quick Info */}
-                <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
-                  <CardHeader className="pb-3 sm:pb-4 lg:pb-6">
-                    <CardTitle className="text-lg sm:text-xl text-foreground">
-                      Quick Facts
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2 sm:space-y-3">
-                    {displayQuickFacts.map((fact, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 flex-shrink-0" />
-                        <span className="text-xs sm:text-sm text-muted-foreground">
-                          {fact.fact}
+              {/* Sidebar Information */}
+              <aside className="gp-stack" style={{ gap: 20 }}>
+                {/* Hours */}
+                <div className="gp-card gp-card--pad">
+                  <h3 className="gp-h4 gp-row" style={{ gap: 10, marginBottom: 18 }}>
+                    <span className="gp-icon-tile gp-icon-tile--sm gp-icon-tile--teal">
+                      <Clock />
+                    </span>
+                    Hours of Operation
+                  </h3>
+                  <div>
+                    {hours.map((schedule, index) => (
+                      <div key={index} className="gp-hours-row">
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, color: "var(--gp-ink)" }}>{schedule.day}</div>
+                          <div className="gp-small">{schedule.hours}</div>
+                        </div>
+                        <span className={`gp-pill ${schedule.status === "Open" ? "gp-pill--leaf" : "gp-pill--sun"}`}>
+                          {schedule.status}
                         </span>
                       </div>
                     ))}
-                  </CardContent>
-                </Card>
-              </div>
+                  </div>
+                </div>
+
+                {/* Quick Info */}
+                <div className="gp-card gp-card--pad gp-card--cream">
+                  <h3 className="gp-h4 gp-row" style={{ gap: 10, marginBottom: 18 }}>
+                    <span className="gp-icon-tile gp-icon-tile--sm">
+                      <Star />
+                    </span>
+                    Quick Facts
+                  </h3>
+                  <ul className="gp-check-list">
+                    {displayQuickFacts.map((fact, index) => (
+                      <li key={index}>
+                        <CheckCircle />
+                        <span>{fact.fact}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
 
         {/* Map Section */}
-        <section className="py-20 bg-gradient-to-br from-violet-900/10 to-cyan-900/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <Badge className="bg-violet-500/20 text-violet-400 border-violet-500/30 mb-6">
-                <MapPin className="w-4 h-4 mr-2" />
+        <section className="gp-section">
+          <div className="gp-container">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow gp-eyebrow--teal">
+                <MapPin />
                 Find Us
-              </Badge>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Visit Our
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  {" "}
-                  Facility
-                </span>
+              </span>
+              <h2 className="gp-h2">
+                Visit Our <span className="gp-accent">Facility</span>
               </h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="gp-lead">
                 Come see where your furry friend will receive premium care in
                 our state-of-the-art facility.
               </p>
             </div>
 
-            <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-2xl overflow-hidden">
-              <CardContent className="p-0">
-                <div className="grid lg:grid-cols-3">
-                  <div className="lg:col-span-1 p-8 bg-gradient-to-br from-violet-500/10 to-cyan-500/10">
-                    <div className="space-y-6">
-                      <div>
-                        <h3 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                          <MapPin className="w-6 h-6 text-violet-400" />
-                          Our Location
-                        </h3>
-                        <div className="space-y-2">
-                          <div className="font-medium text-foreground">
-                            UPSIDC Site C, Surajpur
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Greater Noida, Tilpata Karanwas
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Uttar Pradesh 201311
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                          <Phone className="w-5 h-5 text-cyan-400" />
-                          Contact
-                        </h4>
-                        <div className="text-sm text-muted-foreground">
-                          +91 8265838679
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                          <Clock className="w-5 h-5 text-pink-400" />
-                          Hours
-                        </h4>
-                        <div className="text-sm text-muted-foreground space-y-1">
-                          <div>Mon-Fri: 7:00 AM - 7:00 PM</div>
-                          <div>Sat: 8:00 AM - 6:00 PM</div>
-                          <div>Sun: 9:00 AM - 5:00 PM</div>
-                        </div>
-                      </div>
-
-                      <Button
-                        onClick={() =>
-                          window.open(
-                            "https://www.google.com/maps/place/Googlypet/@28.522009,77.533879,16z/data=!4m6!3m5!1s0x390cebdee1fb682b:0x9822d36f82241f7!8m2!3d28.5220092!4d77.5338793!16s%2Fg%2F11ykh84_kn!5m1!1e1?hl=en&entry=ttu&g_ep=EgoyMDI1MTAyMC4wIKXMDSoASAFQAw%3D%3D",
-                            "_blank"
-                          )
-                        }
-                        className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600"
-                      >
-                        <MapPin className="w-4 h-4 mr-2" />
-                        Get Directions
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-2 h-[500px]">
-                    <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3505.589054164285!2d77.5338793!3d28.522009200000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cebdee1fb682b%3A0x9822d36f82241f7!2sGooglypet!5e0!3m2!1sen!2sin!4v1760855371257!5m2!1sen!2sin"
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
+            <div className="gp-card gp-map" style={{ boxShadow: "var(--gp-shadow-lg)" }}>
+              <div className="gp-map__info">
+                <div className="gp-stack" style={{ gap: 10 }}>
+                  <h3 className="gp-h3 gp-row" style={{ gap: 10 }}>
+                    <span className="gp-icon-tile gp-icon-tile--sm">
+                      <MapPin />
+                    </span>
+                    Our Location
+                  </h3>
+                  <div>
+                    <div style={{ color: "#fff", fontWeight: 600 }}>UPSIDC Site C, Surajpur</div>
+                    <div>Greater Noida, Tilpata Karanwas</div>
+                    <div>Uttar Pradesh 201311</div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+
+                <div className="gp-stack" style={{ gap: 8 }}>
+                  <h4 className="gp-h4 gp-row" style={{ gap: 10 }}>
+                    <span className="gp-icon-tile gp-icon-tile--sm">
+                      <Phone />
+                    </span>
+                    Contact
+                  </h4>
+                  <div>+91 8265838679</div>
+                </div>
+
+                <div className="gp-stack" style={{ gap: 8 }}>
+                  <h4 className="gp-h4 gp-row" style={{ gap: 10 }}>
+                    <span className="gp-icon-tile gp-icon-tile--sm">
+                      <Clock />
+                    </span>
+                    Hours
+                  </h4>
+                  <div className="gp-stack" style={{ gap: 2 }}>
+                    <div>Mon-Fri: 7:00 AM - 7:00 PM</div>
+                    <div>Sat: 8:00 AM - 6:00 PM</div>
+                    <div>Sun: 9:00 AM - 5:00 PM</div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.open(
+                      "https://www.google.com/maps/place/Googlypet/@28.522009,77.533879,16z/data=!4m6!3m5!1s0x390cebdee1fb682b:0x9822d36f82241f7!8m2!3d28.5220092!4d77.5338793!16s%2Fg%2F11ykh84_kn!5m1!1e1?hl=en&entry=ttu&g_ep=EgoyMDI1MTAyMC4wIKXMDSoASAFQAw%3D%3D",
+                      "_blank"
+                    )
+                  }
+                  className="gp-btn gp-btn--primary gp-btn--block"
+                  style={{ marginTop: "auto" }}
+                >
+                  <MapPin />
+                  Get Directions
+                </button>
+              </div>
+
+              <div className="gp-map__frame">
+                <iframe
+                  title="Googlypet location map"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3505.589054164285!2d77.5338793!3d28.522009200000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cebdee1fb682b%3A0x9822d36f82241f7!2sGooglypet!5e0!3m2!1sen!2sin!4v1760855371257!5m2!1sen!2sin"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
         {/* FAQ Section */}
-        <section className="py-20 bg-card/30">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Frequently Asked
-                <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                  {" "}
-                  Questions
-                </span>
+        <section className="gp-section gp-section--tint">
+          <div className="gp-container gp-container--narrow">
+            <div className="gp-section-head">
+              <span className="gp-eyebrow">
+                <MessageSquare />
+                FAQ
+              </span>
+              <h2 className="gp-h2">
+                Frequently Asked <span className="gp-accent">Questions</span>
               </h2>
-              <p className="text-xl text-muted-foreground">
+              <p className="gp-lead">
                 Get quick answers to common questions about our services and
                 facility.
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="gp-faq">
               {displayFaqs.map((faq, index) => (
-                <Card
-                  key={index}
-                  className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300"
-                >
-                  <CardHeader>
-                    <CardTitle className="text-lg text-foreground">
-                      {faq.question}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {faq.answer}
-                    </p>
-                  </CardContent>
-                </Card>
+                <details key={index} className="gp-faq__item" open={index === 0}>
+                  <summary className="gp-faq__q">
+                    {faq.question}
+                    <span className="gp-faq__icon" aria-hidden="true">
+                      <Plus />
+                    </span>
+                  </summary>
+                  <div className="gp-faq__a">{faq.answer}</div>
+                </details>
               ))}
             </div>
 
-            <div className="text-center mt-12">
-              <p className="text-muted-foreground mb-4">
-                Still have questions?
-              </p>
-              <Button
+            <div className="gp-stack" style={{ alignItems: "center", marginTop: 40, gap: 14 }}>
+              <p className="gp-body">Still have questions?</p>
+              <button
+                type="button"
                 onClick={() => {
                   setActiveForm("contact");
                   setTimeout(() => {
@@ -1392,12 +1140,11 @@ ${formData.message || "None provided"}`
                     });
                   }, 100);
                 }}
-                variant="outline"
-                size="lg"
-                className="border-primary/30 hover:border-primary h-12"
+                className="gp-btn gp-btn--dark gp-btn--lg"
               >
                 Ask Us Anything
-              </Button>
+                <ArrowRight className="gp-btn__arrow" />
+              </button>
             </div>
           </div>
         </section>

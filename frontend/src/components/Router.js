@@ -121,5 +121,5 @@ export function Router() {
                 return _jsx(HomePage, { onNavigate: handlePageChange });
         }
     };
-    return (_jsxs("div", { className: "min-h-screen bg-background text-foreground", children: [currentPage !== "notfound" && _jsx(Header, { currentPage: currentPage, onNavigate: handlePageChange }), _jsx("main", { className: currentPage !== "notfound" ? "pt-26" : "", children: renderPage() }), currentPage !== "notfound" && _jsx(Footer, { onNavigate: handlePageChange })] }));
+    return (_jsxs("div", { className: "gp-app", children: [currentPage !== "notfound" && _jsx(Header, { currentPage: currentPage, onNavigate: handlePageChange }), _jsx("main", { className: currentPage !== "notfound" ? "gp-main" : "", children: renderPage() }), currentPage !== "notfound" && _jsx(Footer, { onNavigate: handlePageChange })] }));
 }

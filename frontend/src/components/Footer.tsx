@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Heart, Phone, Mail, MapPin, Facebook, Instagram, Twitter } from "lucide-react";
-import { Button } from "./ui/button";
+import { Phone, Mail, MapPin, Facebook, Instagram, Twitter } from "lucide-react";
 import { PageType } from "./Router";
 // @ts-ignore
 import logoImg from "../assets/logo.png";
@@ -152,81 +151,65 @@ export function Footer({ onNavigate }: FooterProps) {
 
   if (loading) {
     return (
-      <footer className="bg-card text-foreground border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-muted rounded w-3/4"></div>
-            <div className="h-4 bg-muted rounded w-1/2"></div>
-          </div>
+      <footer className="gp-footer">
+        <div className="gp-container gp-footer__skeleton" aria-hidden="true">
+          <span style={{ width: "60%" }} />
+          <span style={{ width: "40%" }} />
+          <span style={{ width: "50%" }} />
         </div>
       </footer>
     );
   }
 
   return (
-    <footer className="bg-card text-foreground border-t border-border">
-      {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <footer className="gp-footer">
+      <div className="gp-container">
+        <div className="gp-footer__main">
           {/* Company Info */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center mb-4">
-              <img src={logoImg} alt="GooglyPet" className="h-12 w-auto" />
-            </div>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              Providing premium care for your beloved pets since 2016. 
+          <div>
+            <img src={logoImg} alt="GooglyPet" className="gp-logo" style={{ height: 40 }} />
+            <p className="gp-footer__about">
+              Providing premium care for your beloved pets since 2016.
               Your furry family member deserves the very best.
             </p>
-            <div className="flex space-x-4">
+            <div className="gp-socials">
               {socialLinks.map((link) => (
-                <Button
+                <a
                   key={link.id}
-                  asChild
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted"
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={link.platform}
+                  aria-label={link.platform}
+                  className="gp-social"
                 >
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" title={link.platform}>
-                    {getSocialIcon(link.platform)}
-                  </a>
-                </Button>
+                  {getSocialIcon(link.platform)}
+                </a>
               ))}
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-semibold mb-4 text-foreground">Quick Links</h3>
-            <ul className="space-y-3">
+            <h3 className="gp-footer__title">Quick Links</h3>
+            <ul className="gp-footer__list">
               <li>
-                <button
-                  onClick={() => onNavigate("home")}
-                  className="text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
+                <button type="button" onClick={() => onNavigate("home")} className="gp-footer__link">
                   Home
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate("services")}
-                  className="text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
+                <button type="button" onClick={() => onNavigate("services")} className="gp-footer__link">
                   Services
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate("gallery")}
-                  className="text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
+                <button type="button" onClick={() => onNavigate("gallery")} className="gp-footer__link">
                   Gallery
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate("about")}
-                  className="text-muted-foreground hover:text-foreground transition-colors text-left"
-                >
+                <button type="button" onClick={() => onNavigate("about")} className="gp-footer__link">
                   About Us
                 </button>
               </li>
@@ -235,89 +218,74 @@ export function Footer({ onNavigate }: FooterProps) {
 
           {/* Services */}
           <div>
-            <h3 className="font-semibold mb-4 text-foreground">Services</h3>
-            <ul className="space-y-3 text-muted-foreground">
+            <h3 className="gp-footer__title">Services</h3>
+            <ul className="gp-footer__list">
               {services.map((service) => (
-                <li key={service.id}>{service.name}</li>
+                <li key={service.id} style={{ fontSize: "0.95rem" }}>
+                  {service.name}
+                </li>
               ))}
             </ul>
           </div>
 
           {/* Contact Info */}
           <div>
-            <h3 className="font-semibold mb-4 text-foreground">Contact Info</h3>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-violet-400 shrink-0" />
+            <h3 className="gp-footer__title">Contact Info</h3>
+            <ul className="gp-footer__list" style={{ gap: 18 }}>
+              <li className="gp-footer__contact">
+                <Phone />
                 <div>
-                  <p className="text-foreground">{contactInfo?.phone}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <div className="gp-footer__contact-main">{contactInfo?.phone}</div>
+                  <div className="gp-footer__contact-sub">
                     Mon-Fri: {contactInfo?.hours_monday_friday}
-                  </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-cyan-400 shrink-0" />
+              </li>
+              <li className="gp-footer__contact">
+                <Mail />
                 <div>
-                  <p className="text-foreground">{contactInfo?.email}</p>
-                  <p className="text-sm text-muted-foreground">Quick Response</p>
+                  <div className="gp-footer__contact-main">{contactInfo?.email}</div>
+                  <div className="gp-footer__contact-sub">Quick Response</div>
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-pink-400 shrink-0" />
+              </li>
+              <li className="gp-footer__contact">
+                <MapPin />
                 <div>
-                  <p className="text-foreground">
-                    {contactInfo?.address}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
+                  <div className="gp-footer__contact-main">{contactInfo?.address}</div>
+                  <div className="gp-footer__contact-sub">
                     {contactInfo?.city}, {contactInfo?.state} {contactInfo?.postal_code}
-                  </p>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-muted-foreground text-sm">
-              © 2024 googlypet. All rights reserved. | Licensed & Insured Pet Care Facility
-            </p>
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <button 
-                onClick={() => onNavigate("privacy")}
-                className="hover:text-foreground transition-colors"
-              >
-                Privacy Policy
-              </button>
-              <button 
-                onClick={() => onNavigate("terms")}
-                className="hover:text-foreground transition-colors"
-              >
-                Terms of Service
-              </button>
-              <button 
-                onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
-                className="hover:text-foreground transition-colors"
-              >
-                Contact
-              </button>
-            </div>
+        {/* Bottom Bar */}
+        <div className="gp-footer__bottom">
+          <p>© 2024 googlypet. All rights reserved. | Licensed &amp; Insured Pet Care Facility</p>
+          <div className="gp-footer__bottom-links">
+            <button type="button" onClick={() => onNavigate("privacy")} className="gp-footer__link">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => onNavigate("terms")} className="gp-footer__link">
+              Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: "contact", section: "contact-forms" } as any)}
+              className="gp-footer__link"
+            >
+              Contact
+            </button>
           </div>
         </div>
       </div>
 
       {/* Emergency Contact Banner */}
-      <div className="bg-gradient-to-r from-red-600 to-red-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center justify-center gap-2 text-center">
-            <Phone className="w-4 h-4" />
-            <span className="text-sm font-medium">{bottomBar?.content || contactInfo?.emergency_note}</span>
-          </div>
-        </div>
+      <div className="gp-footer__emergency">
+        <Phone />
+        <span>{bottomBar?.content || contactInfo?.emergency_note}</span>
       </div>
     </footer>
   );
